@@ -13,7 +13,7 @@ Visiteur ──► Site public (Next.js, hébergé sur Vercel)
 Fournisseurs ─► Espace client (même admin, droits limités à leur fiche et leurs leads)
 ```
 
-Tout est dans un seul projet, stocké sur GitHub (`EasyWeb-Agency/quel-infogerant`). Chaque modification envoyée sur GitHub est mise en ligne automatiquement par Vercel.
+Tout est dans un seul projet, stocké sur GitHub (`EasyWeb-Agency/infogerance`). Chaque modification envoyée sur GitHub est mise en ligne automatiquement par Vercel.
 
 ## Les briques et leur rôle
 

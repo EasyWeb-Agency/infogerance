@@ -4,7 +4,7 @@ Comparateur indépendant de prestataires informatiques pour les PME (infogéranc
 
 ## Stack
 - Next.js 16 (App Router) + Payload CMS 3.93 + Postgres (`@payloadcms/db-postgres`), TypeScript strict.
-- Hébergement : Vercel + Supabase (UE). Dépôt : `EasyWeb-Agency/quel-infogerant`, branche `main`. Locale unique : fr.
+- Hébergement : Vercel (projet « infogerance », espace easyweb-agency, https://infogerance.vercel.app) + Supabase eu-west-1. Dépôt : `EasyWeb-Agency/infogerance`, branche `main`. Locale unique : fr.
 
 ## Commandes
 ```bash

@@ -91,16 +91,15 @@ const providers = JSON.parse(
   await fs.readFile(path.join(dirname, "providers-v1.json"), "utf8"),
 ) as SeedProvider[];
 let created = 0;
+// Une seule requête pour connaître les fiches déjà en base (le seed tourne à chaque déploiement).
+const existing = new Set(
+  (
+    await payload.find({ collection: "providers", limit: 100000, depth: 0, pagination: false, select: { slug: true }, overrideAccess: true })
+  ).docs.map((d) => d.slug),
+);
 for (const p of providers) {
-  const exists = await payload.find({
-    collection: "providers",
-    where: { slug: { equals: p.slug } },
-    limit: 1,
-    depth: 0,
-    overrideAccess: true,
-  });
   // Les fiches déjà en base (modifiées par l'équipe ou revendiquées) ne sont jamais écrasées.
-  if (exists.docs[0]) continue;
+  if (existing.has(p.slug)) continue;
   const { region } = placeOf(p.postcode);
   try {
     await payload.create({
