@@ -66,7 +66,7 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
     // max bas : fonctions serverless + pooler Supabase en mode session (plan gratuit).
-    pool: { connectionString: process.env.DATABASE_URI || '', max: Number(process.env.DB_POOL_MAX || 3) },
+    pool: { connectionString: process.env.DATABASE_URI || process.env.DATABASE_URL || process.env.POSTGRES_URL || '', max: Number(process.env.DB_POOL_MAX || 3) },
     push: process.env.NODE_ENV !== 'production' && !process.env.VERCEL,
     // En production, les migrations versionnées s'appliquent au démarrage.
     prodMigrations: migrations,
