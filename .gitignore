@@ -1,0 +1,12 @@
+node_modules
+.next
+.env
+.env*.local
+/media
+*.tsbuildinfo
+next-env.d.ts
+
+# Vidéo : page générée par tools/video/build.mjs
+tools/video/index.html
+tools/video/node_modules
+tools/video/still-*.png

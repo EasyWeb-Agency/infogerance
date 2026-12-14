@@ -1,0 +1,42 @@
+{
+  "name": "robz",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "seed": "payload run src/seed/index.ts",
+    "generate:types": "payload generate:types",
+    "payload": "payload",
+    "vercel-build": "if [ \"$VERCEL_ENV\" = \"production\" ]; then payload migrate && (SEED_SAFE=1 payload run src/seed/index.ts || echo 'ATTENTION : seed incomplet (voir les erreurs ci-dessus), le site est quand même construit'); else echo 'Préversion : migrations et seed ignorés (la base est celle de la production)'; fi && next build"
+  },
+  "dependencies": {
+    "@payloadcms/db-postgres": "3.93.0",
+    "@payloadcms/email-resend": "3.93.0",
+    "@payloadcms/next": "3.93.0",
+    "@payloadcms/richtext-lexical": "3.93.0",
+    "@payloadcms/storage-s3": "^3.93.0",
+    "@payloadcms/storage-vercel-blob": "^3.93.0",
+    "@payloadcms/translations": "3.93.0",
+    "@payloadcms/ui": "3.93.0",
+    "graphql": "16.11.0",
+    "next": "16.4.5",
+    "payload": "3.93.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "sharp": "0.34.4",
+    "stripe": "17.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}

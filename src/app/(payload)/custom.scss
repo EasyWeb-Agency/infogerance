@@ -1,0 +1,71 @@
+/* Admin Quel Infogérant — charte v1 : bleu #2F6FEB (accent), orange #F28C38, noir #111418, Inter. */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --font-body: 'Inter', system-ui, sans-serif;
+  --theme-success-500: #2F6FEB;
+  --style-radius-s: 6px;
+  --style-radius-m: 7px;
+}
+
+html[data-theme='light'] {
+  --theme-bg: #ffffff;
+  --theme-text: #111111;
+  --theme-elevation-0: #ffffff;
+  --theme-elevation-50: #f4f5f6;
+  --theme-elevation-100: #eef0f2;
+  --theme-elevation-150: #e7e9eb;
+  --theme-elevation-200: #dcdfe3;
+  --theme-elevation-400: #9ca3af;
+  --theme-elevation-500: #6b7280;
+  --theme-elevation-800: #262626;
+  --theme-elevation-900: #111111;
+  --theme-elevation-1000: #111111;
+}
+
+h1, h2, h3, h4, .render-title, .doc-header__title, .collection-list__header h1, .dashboard__label {
+  font-family: 'Manrope', 'Inter', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Boutons : vert Quel Infogérant, texte noir, rayon 7 px */
+.btn--style-primary {
+  background-color: #2F6FEB !important;
+  color: #111111 !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+}
+.btn--style-primary:hover:not(:disabled),
+.btn--style-primary:focus-visible {
+  background-color: #6bb800 !important;
+}
+.btn--style-secondary,
+.btn--style-pill {
+  border-radius: 7px !important;
+}
+
+/* Cartes et champs : rayon 6 px, sans ombre */
+.card,
+.collections__card,
+.field-type input,
+.react-select .rs__control {
+  border-radius: 6px;
+  box-shadow: none !important;
+}
+
+/* Liens et éléments actifs du menu : vert Quel Infogérant */
+.nav__link.active,
+.nav__link:hover {
+  box-shadow: inset 3px 0 0 #2F6FEB;
+}
+a:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid #2F6FEB;
+  outline-offset: 2px;
+}
+
+/* Page de connexion : fond gris clair de la charte */
+html[data-theme='light'] .template-minimal {
+  background: #f4f5f6;
+}
