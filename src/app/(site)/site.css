@@ -2326,3 +2326,10 @@ dialog.ex{width:min(520px,calc(100vw - 32px))}
 .qi-cp .msg svg.i{width:14px;height:14px}
 .qi-map-list a{padding:9px 4px}
 .qi-cp .msg a{border:0}
+/* Ordre : étapes (fond blanc) puis catégories (fond bleu clair) */
+.qi-how2{background:#fff;margin-top:0;padding-block:56px 64px}
+.how-cards>li{border-color:var(--qi-gray-200)}
+.qi-cats-band{background:var(--qi-blue-50);padding-block:0}
+.qi-cats-band .qi-sec{padding-top:56px;padding-bottom:64px}
+.qi-cats a{border-color:#D8E3FB}
+.qi-cats-band + .qi-sec{padding-top:64px}
