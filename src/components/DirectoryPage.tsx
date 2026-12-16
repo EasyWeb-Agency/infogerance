@@ -5,9 +5,10 @@ import { GuideFaq } from './GuideFaq'
 import { Icon } from './Icons'
 import { FinalCta } from './Landing'
 import { ProviderCard } from './ProviderCard'
-import { RegionFilter } from './RegionFilter'
-import type { Provider } from '@/lib/catalog'
-import { getSponsored, regionLabel } from '@/lib/providers'
+import { DirectoryList, type DirItem } from './DirectoryList'
+import { logoUrl, rel, type Category, type Provider } from '@/lib/catalog'
+import { deptOf } from '@/lib/cities'
+import { getSponsored, tradeLabel } from '@/lib/providers'
 import { frTypo, providerHref, withYear } from '@/lib/urls'
 
 type Section = { title: string; body: string }
@@ -37,14 +38,39 @@ export async function DirectoryPage(props: {
   related?: { href: string; label: string }[]
   /** Bloc complémentaire affiché après l'annuaire (ex. fabricants par pays). */
   extra?: React.ReactNode
+  /** Sous-services proposés dans le filtre « spécialité » (id de catégorie → nom). */
+  specialties?: { value: string; label: string }[]
 }) {
   const { list } = props
   const sponsored = await getSponsored(props.path)
-  const counts = new Map<string, number>()
-  for (const p of list) counts.set(p.region || 'autre', (counts.get(p.region || 'autre') ?? 0) + 1)
-  const regions = [...counts.entries()]
-    .map(([value, count]) => ({ value, count, label: regionLabel(value) ?? 'Non précisée' }))
-    .sort((x, y) => (x.value === 'autre' ? 1 : y.value === 'autre' ? -1 : x.label.localeCompare(y.label, 'fr')))
+  // Données légères pour la liste filtrable. Pertinence : fiche vérifiée ou revendiquée, étendue des services,
+  // informations complètes (site, téléphone, présentation). Jamais liée à un abonnement.
+  const items: DirItem[] = list.map((p) => {
+    const cats = (p.categories ?? []).map((c) => rel<Category>(c)).filter(Boolean) as Category[]
+    const score =
+      (p.verified ? 100 : 0) +
+      (p.claimed ? 50 : 0) +
+      Math.min(cats.length, 6) * 4 +
+      (p.website ? 3 : 0) +
+      (p.phone ? 2 : 0) +
+      ((p.summary ?? '').length >= 120 ? 5 : 0)
+    return {
+      id: String(p.id),
+      // Certains noms importés commencent par un emoji : on ne garde que le texte à l'affichage.
+      name: p.name.replace(/^[^\p{L}\p{N}]+/u, '').trim() || p.name,
+      slug: p.slug ?? '',
+      href: providerHref(p),
+      city: p.city ?? '',
+      postcode: p.postcode ?? '',
+      dept: deptOf(p.postcode) ?? '',
+      logo: logoUrl(p),
+      verified: Boolean(p.verified),
+      trades: (p.types ?? []).map(tradeLabel).join(' · '),
+      tags: cats.map((c) => c.name),
+      cats: cats.map((c) => String(c.id)),
+      score,
+    }
+  })
   const updated = new Date(Math.max(0, ...list.map((p) => new Date(p.updatedAt).getTime())))
   const h1 = withYear(props.h1)
 
@@ -61,7 +87,7 @@ export async function DirectoryPage(props: {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <div className="page-head">
+      <div className="page-head is-compact">
         <div className="wrap">
           <Breadcrumb items={props.crumbs} />
           <div className="head-grid">
@@ -78,9 +104,6 @@ export async function DirectoryPage(props: {
               </p>
               <p className="lead">{props.lead}</p>
               <div className="head-ctas">
-                <a className="btn btn-secondary btn-sm" href="#annuaire">
-                  Voir l’annuaire
-                </a>
                 <Link className="btn btn-primary btn-sm" href={props.quoteHref}>
                   Recevoir 3 devis <Icon name="arrow" />
                 </Link>
@@ -89,7 +112,7 @@ export async function DirectoryPage(props: {
             {props.image ? (
               <div className="head-pic">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={props.image.src} alt={props.image.alt} width={800} height={600} fetchPriority="high" />
+                <img src={props.image.src} alt={props.image.alt} width={720} height={540} fetchPriority="high" />
               </div>
             ) : (
               <div className="head-pic qi-head-visual" aria-hidden="true" />
@@ -108,8 +131,8 @@ export async function DirectoryPage(props: {
           <div className="sec-head">
             <h2 className="h2">{props.listTitle}</h2>
             <p className="sec-sub">
-              Ordre alphabétique, sans emplacement payant. Chaque fiche cite ses sources (site de l’entreprise, registres publics). Les
-              entreprises peuvent réclamer leur fiche pour la compléter.
+              Classement par pertinence : fiches vérifiées, étendue des services, informations complètes. Aucun emplacement payant dans
+              ce classement. Chaque fiche cite ses sources.
             </p>
           </div>
           {sponsored.length > 0 && (
@@ -129,25 +152,7 @@ export async function DirectoryPage(props: {
               </ul>
             </div>
           )}
-          {regions.length > 1 ? (
-            <RegionFilter regions={regions}>
-              <ul className="dir-grid">
-                {list.map((p) => (
-                  <li key={p.id} data-region={p.region || 'autre'}>
-                    <ProviderCard provider={p} />
-                  </li>
-                ))}
-              </ul>
-            </RegionFilter>
-          ) : (
-            <ul className="dir-grid">
-              {list.map((p) => (
-                <li key={p.id}>
-                  <ProviderCard provider={p} />
-                </li>
-              ))}
-            </ul>
-          )}
+          <DirectoryList items={items} specialties={props.specialties ?? []} quoteHref={props.quoteHref} />
           {list.length === 0 && <p className="muted">L’annuaire est en cours de constitution.</p>}
           {props.related && props.related.length > 0 && (
             <ul className="chips dir-related">

@@ -31,7 +31,12 @@ export async function loadServicePage(serviceSlug: string, segment?: string) {
   const subLinks = all
     .filter((c) => (typeof c.parent === 'object' ? c.parent?.id : c.parent) === hub.id && c.id !== service.id)
     .map((c) => ({ href: categoryHref(c), label: c.name }))
-  return { hub, service, city, list, path, h1, cityLinks, subLinks, enough: list.length >= MIN_PROVIDERS_PER_PAGE }
+  // Filtre « spécialité » : les sous-services du hub (le hub « prestataires » propose les grands services).
+  const specialties = (hub.slug === 'prestataires-informatiques'
+    ? all.filter((c) => !c.parent && c.id !== hub.id)
+    : all.filter((c) => (typeof c.parent === 'object' ? c.parent?.id : c.parent) === hub.id)
+  ).map((c) => ({ value: String(c.id), label: c.name }))
+  return { hub, service, city, list, path, h1, cityLinks, subLinks, specialties, enough: list.length >= MIN_PROVIDERS_PER_PAGE }
 }
 
 export async function requireServicePage(serviceSlug: string, segment?: string) {
@@ -57,13 +62,27 @@ export function serviceMetadata(d: NonNullable<ServicePageData>): Metadata {
   }
 }
 
+/** Photo d'en-tête par service (public/img/cat, photos Unsplash) ; à défaut, celle du service parent. */
+const SERVICE_IMAGES: Record<string, { src: string; alt: string }> = {
+  infogerance: { src: '/img/cat/photo-infogerance.webp', alt: 'Équipe informatique au travail sur plusieurs écrans' },
+  'maintenance-informatique': { src: '/img/cat/photo-maintenance.webp', alt: 'Réparation d’un ordinateur portable' },
+  cybersecurite: { src: '/img/cat/photo-cybersecurite.webp', alt: 'Cadenas posé sur un clavier d’ordinateur' },
+  'prestataires-informatiques': { src: '/img/cat/photo-pme.webp', alt: 'Bureau d’une petite entreprise' },
+  'infogerance/cloud': { src: '/img/cat/photo-cloud.webp', alt: 'Salle de serveurs d’un centre de données' },
+  'infogerance/reseau': { src: '/img/cat/photo-reseau.webp', alt: 'Câbles réseau branchés sur un panneau de brassage' },
+  'infogerance/serveurs-hebergement': { src: '/img/cat/photo-serveurs.webp', alt: 'Baie de serveurs' },
+  'infogerance/pme': { src: '/img/cat/photo-pme.webp', alt: 'Bureau d’une petite entreprise' },
+  'infogerance/tpe': { src: '/img/cat/photo-pme.webp', alt: 'Bureau d’une petite entreprise' },
+}
+
 export function serviceDirectoryProps(d: NonNullable<ServicePageData>) {
   const { service, hub, city, list } = d
+  const image = (!city && SERVICE_IMAGES[service.path ?? '']) || SERVICE_IMAGES[hub.path ?? ''] || undefined
   const where = city ? ` à ${city.name}` : ''
   const lead = city
     ? `${list.length} prestataires en ${lower(hub)} référencés à ${city.name} et dans son agglomération. Décrivez votre besoin : un conseiller vous rappelle et vous présente les 3 plus adaptés.`
     : service.intro ||
-      `Les prestataires en ${lower(service)} référencés sur Quel Infogérant, classés par ordre alphabétique. Décrivez votre besoin : un conseiller vous rappelle et vous présente les 3 plus adaptés.`
+      `Les prestataires en ${lower(service)} référencés sur Quel Infogérant, classés par pertinence. Décrivez votre besoin : un conseiller vous rappelle et vous présente les 3 plus adaptés.`
   const crumbs = [
     { href: '/', label: 'Accueil' },
     ...(service.id !== hub.id || city ? [{ href: categoryHref(hub), label: hub.name }] : []),
@@ -101,5 +120,7 @@ export function serviceDirectoryProps(d: NonNullable<ServicePageData>) {
       text: 'Décrivez votre besoin : un conseiller vous rappelle et vous propose jusqu’à 3 prestataires adaptés. Gratuit et sans engagement.',
     },
     related: [...d.subLinks, ...d.cityLinks].slice(0, 16),
+    image,
+    specialties: d.specialties,
   }
 }
