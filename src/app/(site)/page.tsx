@@ -1,15 +1,19 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { withOg } from '@/lib/og'
 import { Icon } from '@/components/Icons'
 import { Faq } from '@/components/Faq'
 import { HeroQuoteStart } from '@/components/HeroQuoteStart'
 import { HeroCarousel, type Slide } from '@/components/HeroCarousel'
+import { FranceMap } from '@/components/FranceMap'
+import { HowItWorks } from '@/components/HowItWorks'
+import { FounderAvatar } from '@/components/Founder'
 import { articleHref, getArticles } from '@/lib/editorial'
-import { getServicesTree } from '@/lib/catalog'
+import { getServices, getServicesTree } from '@/lib/catalog'
 import { CITIES, MIN_PROVIDERS_PER_PAGE } from '@/lib/cities'
 import { filterByCity, getAllProviders } from '@/lib/providers'
-import { categoryHref, providerHref } from '@/lib/urls'
+import { categoryHref } from '@/lib/urls'
 
 export const revalidate = 3600
 
@@ -32,11 +36,43 @@ const SLIDES: Slide[] = [
   { src: '/img/hero-reseau.jpg', alt: 'Câblage réseau et switch dans une baie informatique', label: 'Réseau' },
 ]
 
-const STEPS = [
-  { n: '1', title: 'Décrivez votre besoin', text: 'Nombre de postes, services, ville : 2 minutes suffisent.' },
-  { n: '2', title: 'Un conseiller vous rappelle', text: 'Il précise votre projet et sélectionne les prestataires adaptés.' },
-  { n: '3', title: 'Recevez jusqu’à 3 devis', text: 'Comparez, échangez, choisissez. Sans engagement.', accent: true },
+/** Cartes « Que cherchez-vous ? » : objets détourés (photos Unsplash, licence libre) dans public/img/cat. */
+const CATS = [
+  { path: 'infogerance', name: 'Infogérance', img: '/img/cat/infogerance.webp' },
+  { path: 'maintenance-informatique', name: 'Maintenance informatique', img: '/img/cat/maintenance.webp' },
+  { path: 'cybersecurite', name: 'Cybersécurité', img: '/img/cat/cybersecurite.webp' },
+  { path: 'infogerance/reseau', name: 'Réseau', img: '/img/cat/reseau.webp' },
+  { path: 'infogerance/serveurs-hebergement', name: 'Serveurs et hébergement', img: '/img/cat/serveurs.webp' },
+  { path: 'infogerance/cloud', name: 'Cloud', img: '/img/cat/cloud.webp' },
+  { path: 'infogerance/pme', name: 'Infogérance pour PME', img: '/img/cat/pme.webp' },
 ]
+
+/** Actualité mise en avant (sourcée et datée). À remplacer par le dernier article quand la rubrique existera. */
+const NEWS = {
+  date: '2026-12-15',
+  dateLabel: '15 décembre 2026',
+  title: 'NIS 2 : la loi Résilience est définitivement adoptée',
+  text: [
+    'Le Parlement a adopté le 15 décembre 2026 le texte qui transpose la directive européenne NIS 2. Environ 15 000 entreprises et collectivités sont concernées, contre quelques centaines avec la directive précédente.',
+    'Les entités visées devront s’enregistrer auprès de l’ANSSI et signaler leurs incidents importants : première alerte sous 24 h, notification sous 72 h, rapport final sous un mois. Les décrets d’application préciseront qui est concerné.',
+  ],
+  source: { name: 'IT-Connect, 16 décembre 2026', url: 'https://www.it-connect.fr/nis-2-loi-resilience-adoptee/' },
+  timeline: [
+    { date: 'Oct. 2024', label: 'Date limite de transposition fixée par l’Union européenne' },
+    { date: 'Juil. 2026', label: 'La Commission européenne saisit la Cour de justice contre la France' },
+    { date: '15 déc. 2026', label: 'Adoption définitive par le Parlement', now: true },
+    { date: 'À venir', label: 'Promulgation, puis décrets d’application et enregistrement auprès de l’ANSSI', next: true },
+  ],
+}
+
+/** Citation du fondateur : image de fond et portrait à fournir (en attendant, photo du carrousel et monogramme). */
+const QUOTE = {
+  text: 'Choisir un prestataire informatique, c’est confier les clés de son entreprise. Quel Infogérant est né pour ça : comparer sur des informations vérifiées, puis parler aux bons interlocuteurs.',
+  name: 'Alexis Chretinat',
+  role: 'Fondateur de Quel Infogérant',
+  background: '/img/hero-infogerance.jpg',
+  photo: null as string | null,
+}
 
 const FAQ = [
   {
@@ -58,8 +94,9 @@ const FAQ = [
 ]
 
 export default async function Home() {
-  const [tree, providers, guides] = await Promise.all([
+  const [tree, services, providers, guides] = await Promise.all([
     getServicesTree().catch(() => []),
+    getServices().catch(() => []),
     getAllProviders().catch(() => []),
     getArticles(undefined, 3).catch(() => []),
   ])
@@ -68,12 +105,15 @@ export default async function Home() {
   // Chiffres réels : prestataires publiés, villes qui ont une page (au moins 3 prestataires).
   const byCity = CITIES.map((city) => ({ city, all: filterByCity(providers, city) }))
   const cityPages = byCity.filter((c) => c.all.length >= MIN_PROVIDERS_PER_PAGE).length
-  // Les 4 plus grandes villes ; dans chaque ville, 5 prestataires pris dans l'ordre alphabétique (aucun classement payant).
-  const near = byCity
+  const mapCities = byCity
     .filter((c) => c.all.length >= MIN_PROVIDERS_PER_PAGE)
-    .sort((a, b) => b.all.length - a.all.length)
-    .slice(0, 4)
-    .map((c) => ({ city: c.city, count: c.all.length, list: c.all.slice(0, 5) }))
+    .map((c) => ({ slug: c.city.slug, name: c.city.name, count: c.all.length, href: `/prestataires-informatiques/${c.city.slug}` }))
+  // Cartes catégories : seulement les services qui existent en base.
+  const byPath = new Map(services.map((s) => [s.path, s]))
+  const cats = CATS.flatMap((c) => {
+    const s = byPath.get(c.path)
+    return s ? [{ name: c.name, img: c.img, href: categoryHref(s) }] : []
+  })
   return (
     <>
       <div className="hero qi-home-hero" aria-roledescription="carrousel" aria-label="Services comparés sur Quel Infogérant">
@@ -115,81 +155,97 @@ export default async function Home() {
       </section>
 
       <section className="wrap qi-sec">
-        <div className="qi-sec-head">
-          <h2 className="qi-h2">Prestataires près de chez vous</h2>
-          <Link className="qi-more" href="/prestataires-informatiques">
-            Tout l’annuaire <Icon name="arrow" />
-          </Link>
-        </div>
-        <div className="qi-near">
-          {near.map(({ city, count, list }) => (
-            <div key={city.slug} className="qi-near-col">
-              <h3>
-                <Link href={`/prestataires-informatiques/${city.slug}`}>
-                  {city.name} <span>{count}</span>
-                </Link>
-              </h3>
-              <ul>
-                {list.map((p) => (
-                  <li key={p.id}>
-                    <Link href={providerHref(p)}>{p.name}</Link>
-                    <span>{p.city}</span>
-                  </li>
-                ))}
-              </ul>
-              <Link className="qi-near-all" href={`/prestataires-informatiques/${city.slug}`}>
-                Voir les {count} prestataires
+        <h2 className="qi-h2">Que cherchez-vous ?</h2>
+        <ul className="qi-cats">
+          {cats.map((c) => (
+            <li key={c.href}>
+              <Link href={c.href}>
+                <span className="img">
+                  <Image src={c.img} alt="" width={280} height={220} sizes="(max-width:700px) 45vw, 240px" />
+                </span>
+                <span className="nm">{c.name}</span>
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link href="/plan-du-site" className="is-all">
+              <span className="img">
+                <Icon name="grid" />
+              </span>
+              <span className="nm">Tous les services</span>
+            </Link>
+          </li>
+        </ul>
+      </section>
+
+      <HowItWorks />
+
+      {mapCities.length >= 3 && (
+        <section className="wrap qi-sec">
+          <div className="qi-sec-head">
+            <h2 className="qi-h2">Prestataires informatiques près de chez vous</h2>
+            <Link className="qi-more" href="/prestataires-informatiques">
+              Tout l’annuaire <Icon name="arrow" />
+            </Link>
+          </div>
+          <FranceMap cities={mapCities} />
+        </section>
+      )}
+
+      <section className="wrap qi-sec">
+        <div className="qi-news">
+          <div className="qi-news-txt">
+            <p className="qi-news-tag">
+              Actualité · <time dateTime={NEWS.date}>{NEWS.dateLabel}</time>
+            </p>
+            <h2>{NEWS.title}</h2>
+            {NEWS.text.map((t) => (
+              <p key={t.slice(0, 20)}>{t}</p>
+            ))}
+            <div className="qi-news-cta">
+              <Link className="btn btn-primary" href="/devis?besoin=cybersecurite">
+                Faire le point avec un expert <Icon name="arrow" />
+              </Link>
+              <Link className="qi-link-light" href="/cybersecurite">
+                Prestataires en cybersécurité <Icon name="arrow" />
               </Link>
             </div>
-          ))}
-        </div>
-        <p className="qi-near-cities">
-          Autres villes :{' '}
-          {CITIES.filter((c) => !near.some((n) => n.city.slug === c.slug)).map((c, i) => (
-            <span key={c.slug}>
-              {i > 0 && ' · '}
-              <Link href={`/prestataires-informatiques/${c.slug}`}>{c.name}</Link>
-            </span>
-          ))}
-        </p>
-      </section>
-
-      <section className="wrap qi-sec">
-        <h2 className="qi-h2">Comparer par besoin</h2>
-        <div className="qi-dir">
-          {tree.map(({ service, children }) => (
-            <div key={service.id}>
-              <h3>
-                <Link href={categoryHref(service)}>{service.name}</Link>
-              </h3>
-              <ul>
-                {children.map((c) => (
-                  <li key={c.id}>
-                    <Link href={categoryHref(c)}>{c.name}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="wrap qi-sec">
-        <div className="qi-how">
-          <h2 className="qi-h2">Comment ça marche</h2>
-          <ol>
-            {STEPS.map((s) => (
-              <li key={s.n}>
-                <b>
-                  {s.n}. {s.title}
-                </b>
-                <span>{s.text}</span>
+            <p className="qi-news-src">
+              Source :{' '}
+              <a href={NEWS.source.url} target="_blank" rel="noopener">
+                {NEWS.source.name}
+              </a>
+            </p>
+          </div>
+          <ol className="qi-news-tl" aria-label="Calendrier de NIS 2 en France">
+            {NEWS.timeline.map((e) => (
+              <li key={e.label} className={e.now ? 'is-now' : e.next ? 'is-next' : ''}>
+                <span className="d">{e.date}</span>
+                <span className="l">{e.label}</span>
               </li>
             ))}
           </ol>
-          <Link className="btn btn-primary" href="/devis">
-            Demander 3 devis <Icon name="arrow" />
-          </Link>
+        </div>
+      </section>
+
+      <section className="qi-quote">
+        <Image src={QUOTE.background} alt="" fill sizes="100vw" className="bg" />
+        <div className="wrap">
+          <span className="mark" aria-hidden="true">
+            “
+          </span>
+          <blockquote>{QUOTE.text}</blockquote>
+          <div className="who">
+            {QUOTE.photo ? (
+              <Image src={QUOTE.photo} alt="" width={64} height={64} className="ph" />
+            ) : (
+              <FounderAvatar size={64} />
+            )}
+            <div>
+              <b>{QUOTE.name}</b>
+              <span>{QUOTE.role}</span>
+            </div>
+          </div>
         </div>
       </section>
 

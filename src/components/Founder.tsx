@@ -10,7 +10,7 @@ export const FOUNDER = {
 export function FounderAvatar({ size = 48 }: { size?: number }) {
   return (
     <span className="f-avatar f-mono" aria-hidden="true" style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }}>
-      Q<i>.</i>
+      <span>Q<i>.</i></span>
     </span>
   )
 }
