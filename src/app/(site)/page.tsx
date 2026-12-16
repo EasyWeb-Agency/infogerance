@@ -36,15 +36,15 @@ const SLIDES: Slide[] = [
   { src: '/img/hero-reseau.jpg', alt: 'Câblage réseau et switch dans une baie informatique', label: 'Réseau' },
 ]
 
-/** Cartes « Que cherchez-vous ? » : objets détourés (photos Unsplash, licence libre) dans public/img/cat. */
+/** Cartes « Que cherchez-vous ? » : photos Unsplash (licence libre) dans public/img/cat. */
 const CATS = [
-  { path: 'infogerance', name: 'Infogérance', img: '/img/cat/infogerance.webp' },
-  { path: 'maintenance-informatique', name: 'Maintenance informatique', img: '/img/cat/maintenance.webp' },
-  { path: 'cybersecurite', name: 'Cybersécurité', img: '/img/cat/cybersecurite.webp' },
-  { path: 'infogerance/reseau', name: 'Réseau', img: '/img/cat/reseau.webp' },
-  { path: 'infogerance/serveurs-hebergement', name: 'Serveurs et hébergement', img: '/img/cat/serveurs.webp' },
-  { path: 'infogerance/cloud', name: 'Cloud', img: '/img/cat/cloud.webp' },
-  { path: 'infogerance/pme', name: 'Infogérance pour PME', img: '/img/cat/pme.webp' },
+  { path: 'infogerance', name: 'Infogérance', img: '/img/cat/photo-infogerance.webp' },
+  { path: 'maintenance-informatique', name: 'Maintenance informatique', img: '/img/cat/photo-maintenance.webp' },
+  { path: 'cybersecurite', name: 'Cybersécurité', img: '/img/cat/photo-cybersecurite.webp' },
+  { path: 'infogerance/reseau', name: 'Réseau', img: '/img/cat/photo-reseau.webp' },
+  { path: 'infogerance/serveurs-hebergement', name: 'Serveurs et hébergement', img: '/img/cat/photo-serveurs.webp' },
+  { path: 'infogerance/cloud', name: 'Cloud', img: '/img/cat/photo-cloud.webp' },
+  { path: 'infogerance/pme', name: 'Infogérance pour PME', img: '/img/cat/photo-pme.webp' },
 ]
 
 /** Actualité mise en avant (sourcée et datée). À remplacer par le dernier article quand la rubrique existera. */
@@ -101,13 +101,11 @@ export default async function Home() {
     getArticles(undefined, 3).catch(() => []),
   ])
   const options = tree.map((n) => n.service).filter((s) => s.slug !== 'prestataires-informatiques')
-  const total = providers.length
   // Chiffres réels : prestataires publiés, villes qui ont une page (au moins 3 prestataires).
   const byCity = CITIES.map((city) => ({ city, all: filterByCity(providers, city) }))
-  const cityPages = byCity.filter((c) => c.all.length >= MIN_PROVIDERS_PER_PAGE).length
   const mapCities = byCity
     .filter((c) => c.all.length >= MIN_PROVIDERS_PER_PAGE)
-    .map((c) => ({ slug: c.city.slug, name: c.city.name, count: c.all.length, href: `/prestataires-informatiques/${c.city.slug}` }))
+    .map((c) => ({ slug: c.city.slug, name: c.city.name, count: c.all.length, depts: c.city.depts, href: `/prestataires-informatiques/${c.city.slug}` }))
   // Cartes catégories : seulement les services qui existent en base.
   const byPath = new Map(services.map((s) => [s.path, s]))
   const cats = CATS.flatMap((c) => {
@@ -137,23 +135,6 @@ export default async function Home() {
         </div>
       </div>
 
-      <section className="qi-facts" aria-label="Quel Infogérant en chiffres">
-        <div className="wrap">
-          <p>
-            <b>{total.toLocaleString('fr-FR')}</b> prestataires informatiques référencés
-          </p>
-          <p>
-            <b>{cityPages}</b> villes avec au moins 3 prestataires
-          </p>
-          <p>
-            <b>3</b> devis au maximum, sans engagement
-          </p>
-          <p>
-            <b>24 h</b> pour être rappelé par un conseiller
-          </p>
-        </div>
-      </section>
-
       <section className="wrap qi-sec">
         <h2 className="qi-h2">Que cherchez-vous ?</h2>
         <ul className="qi-cats">
@@ -161,7 +142,7 @@ export default async function Home() {
             <li key={c.href}>
               <Link href={c.href}>
                 <span className="img">
-                  <Image src={c.img} alt="" width={280} height={220} sizes="(max-width:700px) 45vw, 240px" />
+                  <Image src={c.img} alt="" width={360} height={270} sizes="(max-width:900px) 45vw, 300px" />
                 </span>
                 <span className="nm">{c.name}</span>
               </Link>

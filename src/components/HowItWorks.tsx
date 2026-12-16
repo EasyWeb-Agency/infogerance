@@ -7,10 +7,17 @@ export function HowItWorks() {
   return (
     <section className="qi-how2" aria-labelledby="how-title">
       <div className="wrap">
-        <h2 className="qi-h2" id="how-title">
-          Comment ça marche
-        </h2>
-        <p className="qi-sub">Gratuit pour votre entreprise. Vous décrivez votre besoin, on vous met en relation avec les bons prestataires.</p>
+        <div className="how-head">
+          <div>
+            <h2 className="qi-h2" id="how-title">
+              Comment ça marche
+            </h2>
+            <p className="qi-sub">Gratuit pour votre entreprise, sans engagement.</p>
+          </div>
+          <Link className="btn btn-primary" href="/devis">
+            Demander 3 devis gratuits <Icon name="arrow" />
+          </Link>
+        </div>
         <ol className="how-cards">
           <li>
             <div className="how-vis" aria-hidden="true">
@@ -74,7 +81,7 @@ export function HowItWorks() {
               <h3>
                 <span className="n">2</span> Un conseiller vous rappelle
               </h3>
-              <p>Il précise votre projet avec vous et choisit les prestataires adaptés à votre taille et à votre secteur.</p>
+              <p>Il précise votre projet et choisit les prestataires adaptés à votre taille.</p>
             </div>
           </li>
           <li>
@@ -96,15 +103,10 @@ export function HowItWorks() {
               <h3>
                 <span className="n is-accent">3</span> Recevez jusqu’à 3 devis
               </h3>
-              <p>Comparez, échangez, choisissez. Sans engagement : vous restez libre de ne rien signer.</p>
+              <p>Comparez, échangez, choisissez. Vous restez libre de ne rien signer.</p>
             </div>
           </li>
         </ol>
-        <div className="how-cta">
-          <Link className="btn btn-primary" href="/devis">
-            Demander 3 devis gratuits <Icon name="arrow" />
-          </Link>
-        </div>
       </div>
     </section>
   )

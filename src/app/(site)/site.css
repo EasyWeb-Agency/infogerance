@@ -2247,7 +2247,7 @@ dialog.ex{width:min(520px,calc(100vw - 32px))}
 .qi-map-list svg.i{width:16px;height:16px;color:var(--qi-gray-400);transition:transform .15s,color .15s}
 .qi-map-list a:hover .nm{color:var(--qi-blue-dark)}
 .qi-map-list a:hover svg.i{color:var(--qi-blue);transform:translateX(3px)}
-@media (max-width:900px){.qi-map{grid-template-columns:1fr;padding:18px}.qi-map-svg{max-width:460px;margin:0 auto;width:100%}}
+@media (max-width:900px){.qi-map{grid-template-columns:minmax(0,1fr);padding:18px}.qi-map-svg{max-width:460px;margin:0 auto;width:100%}}
 /* Actualité */
 .qi-news{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;background:var(--qi-black);color:#fff;border-radius:16px;padding:48px 52px}
 .qi-news-tag{margin:0;color:var(--qi-orange);font-weight:700;font-size:14px}
@@ -2288,3 +2288,41 @@ dialog.ex{width:min(520px,calc(100vw - 32px))}
 .news-band input{border-color:var(--qi-gray-300)}
 .qi-pro .wrap{padding-top:52px;padding-bottom:52px}
 .qi-map .city text{font-size:16px}
+
+/* Retours du 16/12 (2) : photos réelles, étapes plus fines, code postal */
+.qi-cats a{overflow:hidden}
+.qi-cats .img{height:auto;aspect-ratio:4/3;padding:0;display:block;background:var(--qi-gray-50);overflow:hidden}
+.qi-cats img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;transition:transform .35s}
+.qi-cats a:hover img{transform:scale(1.04)}
+.qi-cats .nm{text-align:left;padding:14px 16px 16px}
+.qi-cats .is-all .img{margin:0;height:auto;border-radius:0;display:grid;place-items:center}
+@media (max-width:900px){.qi-cats .img,.qi-cats .is-all .img{height:auto}.qi-cats img{max-height:none}}
+.qi-how2{margin-top:64px;padding-block:40px}
+.qi-how2 .wrap{gap:18px}
+.how-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.how-head .qi-sub{margin:6px 0 0}
+.how-cards{margin:0;gap:16px}
+.how-vis{height:150px;padding:18px 20px 0}
+.mock{padding:14px 14px 0;font-size:12.5px}
+.mock-q{margin:10px 0 8px;font-size:14px}
+.mock-choices span{padding:8px}
+.mock-call ul{gap:7px}
+.q-row{padding:7px 0}
+.how-txt{padding:16px 20px 18px}
+.how-txt h3{font-size:18px;gap:10px}
+.how-txt p{margin-top:6px;font-size:15px}
+.how-txt .n{width:28px;height:28px;font-size:14px}
+@media (max-width:980px){.how-vis{height:150px}}
+.qi-cp{margin-top:18px;padding:16px;border-radius:10px;background:var(--qi-gray-50)}
+.qi-cp label{display:block;font-weight:700;font-size:15px;margin-bottom:8px}
+.qi-cp .row{display:flex;gap:10px}
+.qi-cp input{flex:1;min-width:0;height:46px;border:1px solid var(--qi-gray-300);border-radius:var(--radius-input);padding:0 14px;font:400 16px var(--font-body);background:#fff}
+.qi-cp input:focus{outline:2px solid var(--qi-blue);outline-offset:1px;border-color:var(--qi-blue)}
+.qi-cp input[aria-invalid=true]{border-color:#C0362C}
+.qi-cp .btn{height:46px}
+.qi-cp .msg{margin:10px 0 0;font-size:14px;color:var(--qi-gray-800);line-height:1.5}
+.qi-cp .msg.is-err{color:#C0362C}
+.qi-cp .msg a{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--qi-blue-dark)}
+.qi-cp .msg svg.i{width:14px;height:14px}
+.qi-map-list a{padding:9px 4px}
+.qi-cp .msg a{border:0}

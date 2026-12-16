@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { CITY_XY, FRANCE_PATH, FRANCE_VIEWBOX } from '@/lib/france-map'
 import { Icon } from './Icons'
+import { PostcodeLookup } from './PostcodeLookup'
 
 /** Côté de l'étiquette (droite, gauche, haut, bas) pour éviter les chevauchements dans le sud. */
 const LABEL: Record<string, 'r' | 'l' | 't' | 'b'> = {
@@ -12,7 +13,7 @@ const LABEL: Record<string, 'r' | 'l' | 't' | 'b'> = {
   nice: 'r',
 }
 
-export type MapCity = { slug: string; name: string; count: number; href: string }
+export type MapCity = { slug: string; name: string; count: number; href: string; depts: string[] }
 
 /**
  * Carte de France des villes qui ont une page (au moins 3 prestataires), avec le classement à côté.
@@ -65,6 +66,7 @@ export function FranceMap({ cities }: { cities: MapCity[] }) {
             </li>
           ))}
         </ol>
+        <PostcodeLookup cities={ranked.map(({ slug, name, depts }) => ({ slug, name, depts }))} />
       </div>
     </div>
   )
