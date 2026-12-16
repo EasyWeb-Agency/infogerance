@@ -65,8 +65,14 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
-    // max bas : fonctions serverless + pooler Supabase en mode session (plan gratuit).
-    pool: { connectionString: process.env.DATABASE_URI || process.env.DATABASE_URL || process.env.POSTGRES_URL || '', max: Number(process.env.DB_POOL_MAX || 3) },
+    // Fonctions serverless : peu de connexions par instance, rendues vite au pooler Supabase
+    // (en mode session, le pooler plafonne à 15 clients pour tout le projet ; préférer le mode transaction, port 6543).
+    pool: {
+      connectionString: process.env.DATABASE_URI || process.env.DATABASE_URL || process.env.POSTGRES_URL || '',
+      max: Number(process.env.DB_POOL_MAX || 2),
+      idleTimeoutMillis: 5000,
+      connectionTimeoutMillis: 15000,
+    },
     push: process.env.NODE_ENV !== 'production' && !process.env.VERCEL,
     // En production, les migrations versionnées s'appliquent au démarrage.
     prodMigrations: migrations,
