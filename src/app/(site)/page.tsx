@@ -7,7 +7,9 @@ import { HeroQuoteStart } from '@/components/HeroQuoteStart'
 import { HeroCarousel, type Slide } from '@/components/HeroCarousel'
 import { articleHref, getArticles } from '@/lib/editorial'
 import { getServicesTree } from '@/lib/catalog'
-import { CITIES } from '@/lib/cities'
+import { CITIES, MIN_PROVIDERS_PER_PAGE } from '@/lib/cities'
+import { filterByCity, getAllProviders } from '@/lib/providers'
+import { categoryHref, providerHref } from '@/lib/urls'
 
 export const revalidate = 3600
 
@@ -36,28 +38,6 @@ const STEPS = [
   { n: '3', title: 'Recevez jusqu’à 3 devis', text: 'Comparez, échangez, choisissez. Sans engagement.', accent: true },
 ]
 
-const NEEDS = [
-  {
-    href: '/infogerance',
-    icon: 'layers',
-    title: 'Infogérance',
-    text: 'Confier tout ou partie de votre informatique : support, serveurs, sauvegardes, mises à jour.',
-  },
-  {
-    href: '/maintenance-informatique',
-    icon: 'wrench',
-    title: 'Maintenance informatique',
-    text: 'Dépannage, contrat de maintenance, intervention sur site ou à distance pour votre parc.',
-  },
-  {
-    href: '/cybersecurite',
-    icon: 'shield',
-    title: 'Cybersécurité',
-    text: 'Audit, protection des postes, sauvegarde hors ligne, sensibilisation des équipes.',
-    accent: true,
-  },
-]
-
 const FAQ = [
   {
     q: 'Le service est-il vraiment gratuit pour mon entreprise ?',
@@ -78,8 +58,22 @@ const FAQ = [
 ]
 
 export default async function Home() {
-  const [services, guides] = await Promise.all([getServicesTree().then((t) => t.map((n) => n.service)).catch(() => []), getArticles(undefined, 3).catch(() => [])])
-  const options = services.filter((s) => !s.parent && s.slug !== 'prestataires-informatiques')
+  const [tree, providers, guides] = await Promise.all([
+    getServicesTree().catch(() => []),
+    getAllProviders().catch(() => []),
+    getArticles(undefined, 3).catch(() => []),
+  ])
+  const options = tree.map((n) => n.service).filter((s) => s.slug !== 'prestataires-informatiques')
+  const total = providers.length
+  // Chiffres réels : prestataires publiés, villes qui ont une page (au moins 3 prestataires).
+  const byCity = CITIES.map((city) => ({ city, all: filterByCity(providers, city) }))
+  const cityPages = byCity.filter((c) => c.all.length >= MIN_PROVIDERS_PER_PAGE).length
+  // Les 4 plus grandes villes ; dans chaque ville, 5 prestataires pris dans l'ordre alphabétique (aucun classement payant).
+  const near = byCity
+    .filter((c) => c.all.length >= MIN_PROVIDERS_PER_PAGE)
+    .sort((a, b) => b.all.length - a.all.length)
+    .slice(0, 4)
+    .map((c) => ({ city: c.city, count: c.all.length, list: c.all.slice(0, 5) }))
   return (
     <>
       <div className="hero qi-home-hero" aria-roledescription="carrousel" aria-label="Services comparés sur Quel Infogérant">
@@ -103,60 +97,104 @@ export default async function Home() {
         </div>
       </div>
 
-      <section className="wrap qi-sec">
-        <p className="qi-eyebrow">Comment ça marche</p>
-        <ol className="qi-steps">
-          {STEPS.map((s) => (
-            <li key={s.n} className={s.accent ? 'is-accent' : ''}>
-              <span className="qi-num">{s.n}</span>
-              <div>
-                <h2>{s.title}</h2>
-                <p>{s.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+      <section className="qi-facts" aria-label="Quel Infogérant en chiffres">
+        <div className="wrap">
+          <p>
+            <b>{total.toLocaleString('fr-FR')}</b> prestataires informatiques référencés
+          </p>
+          <p>
+            <b>{cityPages}</b> villes avec au moins 3 prestataires
+          </p>
+          <p>
+            <b>3</b> devis au maximum, sans engagement
+          </p>
+          <p>
+            <b>24 h</b> pour être rappelé par un conseiller
+          </p>
+        </div>
       </section>
 
       <section className="wrap qi-sec">
-        <p className="qi-eyebrow">Par besoin</p>
-        <h2 className="qi-h2">De quoi avez-vous besoin ?</h2>
-        <div className="qi-needs">
-          {NEEDS.map((n) => (
-            <Link key={n.href} href={n.href} className={`qi-need${n.accent ? ' is-accent' : ''}`}>
-              <span className="qi-need-ic">
-                <Icon name={n.icon} />
-              </span>
-              <h3>{n.title}</h3>
-              <p>{n.text}</p>
-              <span className="qi-more">
-                Comparer les prestataires <Icon name="arrow" />
-              </span>
-            </Link>
+        <div className="qi-sec-head">
+          <h2 className="qi-h2">Prestataires près de chez vous</h2>
+          <Link className="qi-more" href="/prestataires-informatiques">
+            Tout l’annuaire <Icon name="arrow" />
+          </Link>
+        </div>
+        <div className="qi-near">
+          {near.map(({ city, count, list }) => (
+            <div key={city.slug} className="qi-near-col">
+              <h3>
+                <Link href={`/prestataires-informatiques/${city.slug}`}>
+                  {city.name} <span>{count}</span>
+                </Link>
+              </h3>
+              <ul>
+                {list.map((p) => (
+                  <li key={p.id}>
+                    <Link href={providerHref(p)}>{p.name}</Link>
+                    <span>{p.city}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link className="qi-near-all" href={`/prestataires-informatiques/${city.slug}`}>
+                Voir les {count} prestataires
+              </Link>
+            </div>
+          ))}
+        </div>
+        <p className="qi-near-cities">
+          Autres villes :{' '}
+          {CITIES.filter((c) => !near.some((n) => n.city.slug === c.slug)).map((c, i) => (
+            <span key={c.slug}>
+              {i > 0 && ' · '}
+              <Link href={`/prestataires-informatiques/${c.slug}`}>{c.name}</Link>
+            </span>
+          ))}
+        </p>
+      </section>
+
+      <section className="wrap qi-sec">
+        <h2 className="qi-h2">Comparer par besoin</h2>
+        <div className="qi-dir">
+          {tree.map(({ service, children }) => (
+            <div key={service.id}>
+              <h3>
+                <Link href={categoryHref(service)}>{service.name}</Link>
+              </h3>
+              <ul>
+                {children.map((c) => (
+                  <li key={c.id}>
+                    <Link href={categoryHref(c)}>{c.name}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </div>
       </section>
 
       <section className="wrap qi-sec">
-        <p className="qi-eyebrow">Par ville</p>
-        <h2 className="qi-h2">Infogérance près de chez vous</h2>
-        <ul className="qi-cities">
-          {CITIES.slice(0, 11).map((c) => (
-            <li key={c.slug}>
-              <Link href={`/infogerance/${c.slug}`}>
-                <Icon name="pin" /> {c.name}
-              </Link>
-            </li>
-          ))}
-          <li>
-            <Link href="/prestataires-informatiques">Toutes les villes</Link>
-          </li>
-        </ul>
+        <div className="qi-how">
+          <h2 className="qi-h2">Comment ça marche</h2>
+          <ol>
+            {STEPS.map((s) => (
+              <li key={s.n}>
+                <b>
+                  {s.n}. {s.title}
+                </b>
+                <span>{s.text}</span>
+              </li>
+            ))}
+          </ol>
+          <Link className="btn btn-primary" href="/devis">
+            Demander 3 devis <Icon name="arrow" />
+          </Link>
+        </div>
       </section>
 
       {guides.length > 0 && (
         <section className="wrap qi-sec">
-          <p className="qi-eyebrow">Guides</p>
           <h2 className="qi-h2">Bien choisir son prestataire</h2>
           <ul className="qi-guides">
             {guides.map((g) => (
@@ -172,15 +210,14 @@ export default async function Home() {
       )}
 
       <section className="wrap qi-sec">
-        <p className="qi-eyebrow">Questions fréquentes</p>
+        <h2 className="qi-h2">Questions fréquentes</h2>
         <Faq items={FAQ} />
       </section>
 
       <section className="qi-pro">
         <div className="wrap">
           <div>
-            <p className="qi-eyebrow is-light">Vous êtes prestataire informatique ?</p>
-            <h2>Votre entreprise est peut-être déjà référencée.</h2>
+            <h2>Prestataire informatique ? Votre entreprise est peut-être déjà référencée.</h2>
             <p>Réclamez votre fiche gratuitement : complétez vos services, vos certifications et recevez des demandes qualifiées.</p>
           </div>
           <Link className="btn qi-btn-orange" href="/referencer-mon-entreprise">
