@@ -4,6 +4,7 @@ import { withOg } from '@/lib/og'
 import { Icon } from '@/components/Icons'
 import { Faq } from '@/components/Faq'
 import { HeroQuoteStart } from '@/components/HeroQuoteStart'
+import { HeroCarousel, type Slide } from '@/components/HeroCarousel'
 import { articleHref, getArticles } from '@/lib/editorial'
 import { getServicesTree } from '@/lib/catalog'
 import { CITIES } from '@/lib/cities'
@@ -19,6 +20,15 @@ export const metadata: Metadata = withOg(
   },
   { heading: 'Trouvez le bon expert en infogérance et cybersécurité.' },
 )
+
+/** Photos du carrousel (public/img/hero-*.jpg), une par service. */
+const SLIDES: Slide[] = [
+  { src: '/img/hero-infogerance.jpg', alt: 'Technicien informatique au travail dans les bureaux d’une PME', label: 'Infogérance' },
+  { src: '/img/hero-maintenance.jpg', alt: 'Intervention de maintenance sur un poste de travail', label: 'Maintenance' },
+  { src: '/img/hero-cybersecurite.jpg', alt: 'Surveillance de la sécurité informatique sur plusieurs écrans', label: 'Cybersécurité' },
+  { src: '/img/hero-cloud.jpg', alt: 'Baie de serveurs dans un centre de données', label: 'Cloud' },
+  { src: '/img/hero-reseau.jpg', alt: 'Câblage réseau et switch dans une baie informatique', label: 'Réseau' },
+]
 
 const STEPS = [
   { n: '1', title: 'Décrivez votre besoin', text: 'Nombre de postes, services, ville : 2 minutes suffisent.' },
@@ -72,24 +82,26 @@ export default async function Home() {
   const options = services.filter((s) => !s.parent && s.slug !== 'prestataires-informatiques')
   return (
     <>
-      <section className="qi-hero">
-        <div className="qi-hero-visual" aria-hidden="true" />
-        <div className="wrap qi-hero-in">
-          <h1>
-            Trouvez le bon expert en infogérance et cybersécurité<span className="dot">.</span>
-          </h1>
-          <p className="qi-hero-sub">Recevez gratuitement 3 devis de prestataires vérifiés, en quelques minutes.</p>
-          <HeroQuoteStart options={options.map((s) => ({ value: s.slug ?? '', label: s.name }))} />
-          <p className="qi-trust">
-            <Icon name="shield" />
-            <span>Comparaison indépendante</span>
-            <span className="sep">•</span>
-            <span>Prestataires vérifiés</span>
-            <span className="sep">•</span>
-            <span>Gratuit pour les entreprises</span>
-          </p>
+      <div className="hero qi-home-hero" aria-roledescription="carrousel" aria-label="Services comparés sur Quel Infogérant">
+        <HeroCarousel slides={SLIDES} />
+        <div className="wrap">
+          <div className="copy">
+            <h1>
+              Trouvez le bon expert en infogérance et cybersécurité<span className="dot">.</span>
+            </h1>
+            <p className="lead">Recevez gratuitement 3 devis de prestataires vérifiés, en quelques minutes.</p>
+            <HeroQuoteStart options={options.map((s) => ({ value: s.slug ?? '', label: s.name }))} />
+            <p className="qi-trust">
+              <Icon name="shield" />
+              <span>Comparaison indépendante</span>
+              <span className="sep">•</span>
+              <span>Prestataires vérifiés</span>
+              <span className="sep">•</span>
+              <span>Gratuit pour les entreprises</span>
+            </p>
+          </div>
         </div>
-      </section>
+      </div>
 
       <section className="wrap qi-sec">
         <p className="qi-eyebrow">Comment ça marche</p>
