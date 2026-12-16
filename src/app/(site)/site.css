@@ -2333,3 +2333,4 @@ dialog.ex{width:min(520px,calc(100vw - 32px))}
 .qi-cats-band .qi-sec{padding-top:56px;padding-bottom:64px}
 .qi-cats a{border-color:#D8E3FB}
 .qi-cats-band + .qi-sec{padding-top:64px}
+.qi-quote .bg{object-position:center 35%;opacity:.4}
