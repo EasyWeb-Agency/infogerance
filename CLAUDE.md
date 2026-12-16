@@ -38,7 +38,7 @@ Bleu `#2F6FEB` (actions), bleu liens `#1F5BD8`, orange `#F28C38` en accent secon
 ## Règles non négociables
 1. Aucune donnée inventée : fiches tirées de sources publiques (`sources`), certifications seulement si publiées par l'organisme, pas de compteur ni d'avis inventés.
 2. Indexation : pages service/ville avec ≥ 3 prestataires ; fiches entreprise indexées seulement si revendiquées ou vérifiées et enrichies.
-3. Neutralité : ordre alphabétique, jamais lié à l'offre ; emplacements payants marqués « Sponsorisé ».
+3. Neutralité : classement par pertinence calculée sur la fiche (vérifiée ou revendiquée, étendue des services, informations complètes ; `DirectoryPage.tsx`), jamais lié à l'offre ; emplacements payants marqués « Sponsorisé ».
 4. Leads : coordonnées visibles seulement après achat ; protégées par `contactUnlocked`.
 5. Pas de secrets dans le code ni dans la conversation : variables d'environnement Vercel.
 
