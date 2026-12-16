@@ -97,7 +97,7 @@ export default async function Home() {
               <span className="sep">•</span>
               <span>Prestataires vérifiés</span>
               <span className="sep">•</span>
-              <span>Gratuit pour les entreprises</span>
+              <span>Gratuit</span>
             </p>
           </div>
         </div>

@@ -2134,3 +2134,4 @@ dialog.ex{width:min(520px,calc(100vw - 32px))}
 .qi-home-hero .qi-trust{font-size:15px}
 .qi-home-hero .hero-bg{inset:0 0 0 38%;background:linear-gradient(135deg,#EAF1FE,#C9DAFB)}
 .qi-home-hero + .qi-sec{padding-top:56px}
+.qi-home-hero .qi-trust span{white-space:nowrap}
