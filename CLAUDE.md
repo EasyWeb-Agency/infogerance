@@ -17,7 +17,7 @@ npx tsc --noEmit -p . && npx next build   # à passer avant chaque push
 - `src/collections/` : `categories` = services (hubs et sous-services), `sectors`, `providers` (prestataires), `leads`, `credits`, `reviews`, `articles` (guides)…
 - `src/app/(site)/` site public ; `src/app/(tunnel)/devis` formulaire de devis ; `src/app/(compte)/` espaces entreprise et prestataire ; `src/app/(payload)/` admin (fichiers générés, ne pas modifier).
 - Styles : `src/app/(site)/site.css` (tokens `--qi-*` en tête).
-- `src/seed/services.ts` (arborescence P1), `src/seed/providers-v1.json` (base V1 : Google Maps + site web, 09/12/2026).
+- `src/seed/services.ts` (arborescence P1), `src/seed/providers-v1.json` (base V1 : Google Maps + site web, 09/12/2026), `src/seed/google-ratings.json` (notes Google du 09/12/2026, champ `google` ; import en base choisi par Alexis le 16/12/2026 bien que les conditions Google Maps Platform interdisent de stocker les notes).
 
 ## URLs (onglet « Arborescence (infogérance) » du Google Sheet « Comparatif niches comparateurs (ROBZ bis) »)
 - Hubs : `/infogerance`, `/maintenance-informatique`, `/cybersecurite`, `/prestataires-informatiques`.
@@ -38,7 +38,7 @@ Bleu `#2F6FEB` (actions), bleu liens `#1F5BD8`, orange `#F28C38` en accent secon
 ## Règles non négociables
 1. Aucune donnée inventée : fiches tirées de sources publiques (`sources`), certifications seulement si publiées par l'organisme, pas de compteur ni d'avis inventés.
 2. Indexation : pages service/ville avec ≥ 3 prestataires ; fiches entreprise indexées seulement si revendiquées ou vérifiées et enrichies.
-3. Neutralité : classement par pertinence calculée sur la fiche (vérifiée ou revendiquée, étendue des services, informations complètes ; `DirectoryPage.tsx`), jamais lié à l'offre ; emplacements payants marqués « Sponsorisé ».
+3. Neutralité : classement par pertinence calculée sur la fiche (note Google pondérée par le nombre d'avis, fiche vérifiée ou revendiquée, étendue des services, informations complètes ; `DirectoryPage.tsx`), jamais lié à l'offre ; emplacements payants marqués « Sponsorisé ».
 4. Leads : coordonnées visibles seulement après achat ; protégées par `contactUnlocked`.
 5. Pas de secrets dans le code ni dans la conversation : variables d'environnement Vercel.
 

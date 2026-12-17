@@ -438,6 +438,15 @@ export interface Provider {
    * Un représentant de l'entreprise gère la fiche.
    */
   claimed?: boolean | null;
+  /**
+   * Relevée sur Google Maps (Places API). Affichée avec la mention « avis Google » et sa date.
+   */
+  google?: {
+    placeId?: string | null;
+    rating?: number | null;
+    reviews?: number | null;
+    checkedAt?: string | null;
+  };
   status?: ('draft' | 'published' | 'hidden') | null;
   /**
    * Rempli automatiquement par Stripe.
@@ -1174,6 +1183,14 @@ export interface ProvidersSelect<T extends boolean = true> {
   plan?: T;
   verified?: T;
   claimed?: T;
+  google?:
+    | T
+    | {
+        placeId?: T;
+        rating?: T;
+        reviews?: T;
+        checkedAt?: T;
+      };
   status?: T;
   billing?:
     | T

@@ -47,10 +47,16 @@ export async function DirectoryPage(props: {
   // informations complètes (site, téléphone, présentation). Jamais liée à un abonnement.
   const items: DirItem[] = list.map((p) => {
     const cats = (p.categories ?? []).map((c) => rel<Category>(c)).filter(Boolean) as Category[]
+    // Note Google pondérée par le nombre d'avis (moyenne bayésienne : peu d'avis = proche de 4,3).
+    const rating = p.google?.rating ?? null
+    const reviews = p.google?.reviews ?? 0
+    const weighted = rating != null && reviews > 0 ? (rating * reviews + 4.3 * 10) / (reviews + 10) : 0
     const score =
       (p.verified ? 100 : 0) +
       (p.claimed ? 50 : 0) +
-      Math.min(cats.length, 6) * 4 +
+      weighted * 10 +
+      Math.log10(reviews + 1) * 4 +
+      Math.min(cats.length, 6) * 2 +
       (p.website ? 3 : 0) +
       (p.phone ? 2 : 0) +
       ((p.summary ?? '').length >= 120 ? 5 : 0)
@@ -68,6 +74,8 @@ export async function DirectoryPage(props: {
       trades: (p.types ?? []).map(tradeLabel).join(' · '),
       tags: cats.map((c) => c.name),
       cats: cats.map((c) => String(c.id)),
+      rating,
+      reviews,
       score,
     }
   })
@@ -131,7 +139,7 @@ export async function DirectoryPage(props: {
           <div className="sec-head">
             <h2 className="h2">{props.listTitle}</h2>
             <p className="sec-sub">
-              Classement par pertinence : fiches vérifiées, étendue des services, informations complètes. Aucun emplacement payant dans
+              Classement par pertinence : note et nombre d’avis Google, fiches vérifiées, étendue des services, informations complètes. Aucun emplacement payant dans
               ce classement. Chaque fiche cite ses sources.
             </p>
           </div>

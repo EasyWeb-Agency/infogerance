@@ -2399,3 +2399,10 @@ dialog.ex{width:min(520px,calc(100vw - 32px))}
 }
 @media (max-width:980px){.page-head.is-compact .head-grid{grid-template-columns:1fr;gap:0}.page-head.is-compact h1{max-width:none}}
 .dl-bar{top:76px}
+/* Note Google */
+.g-rating{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--qi-gray-600);white-space:nowrap}
+.g-rating svg{color:#E8A317}
+.g-rating b{color:var(--qi-black);font-weight:700}
+.dl-place{flex-wrap:wrap;gap:6px 16px}
+.dl-place>span:first-child{display:inline-flex;align-items:center;gap:6px}
+.pv-meta .g-rating{margin-left:14px}

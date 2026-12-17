@@ -46,6 +46,19 @@ const commercialFields: Field[] = [
     admin: { position: 'sidebar', description: 'Un représentant de l\'entreprise gère la fiche.' },
   },
   {
+    name: 'google',
+    label: 'Note Google',
+    type: 'group',
+    access: { update: isStaffField },
+    admin: { position: 'sidebar', description: 'Relevée sur Google Maps (Places API). Affichée avec la mention « avis Google » et sa date.' },
+    fields: [
+      { name: 'placeId', label: 'Identifiant Google (Place ID)', type: 'text' },
+      { name: 'rating', label: 'Note (sur 5)', type: 'number', min: 0, max: 5 },
+      { name: 'reviews', label: 'Nombre d\'avis', type: 'number', min: 0 },
+      { name: 'checkedAt', label: 'Relevée le', type: 'date' },
+    ],
+  },
+  {
     name: 'status',
     label: 'Statut',
     type: 'select',

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { DEPARTEMENTS } from '@/lib/departements'
 import { Icon } from './Icons'
+import { GoogleRating } from './GoogleRating'
 
 export type DirItem = {
   id: string
@@ -18,6 +19,8 @@ export type DirItem = {
   trades: string
   tags: string[]
   cats: string[]
+  rating: number | null
+  reviews: number
   /** Pertinence : fiche vérifiée ou revendiquée, étendue des services, informations complètes. Jamais liée à l'offre payante. */
   score: number
 }
@@ -53,7 +56,7 @@ export function DirectoryList({
   const [q, setQ] = useState('')
   const [dept, setDept] = useState('')
   const [spec, setSpec] = useState('')
-  const [sort, setSort] = useState<'pertinence' | 'az'>('pertinence')
+  const [sort, setSort] = useState<'pertinence' | 'rating' | 'az'>('pertinence')
   const [shown, setShown] = useState(PAGE)
 
   const depts = useMemo(() => {
@@ -76,7 +79,11 @@ export function DirectoryList({
       }
       return true
     })
-    return out.sort((a, b) => (sort === 'pertinence' ? b.score - a.score : 0) || a.name.localeCompare(b.name, 'fr'))
+    const byRating = (a: DirItem, b: DirItem) => (b.rating ?? 0) - (a.rating ?? 0) || b.reviews - a.reviews
+    return out.sort(
+      (a, b) =>
+        (sort === 'pertinence' ? b.score - a.score : sort === 'rating' ? byRating(a, b) : 0) || a.name.localeCompare(b.name, 'fr'),
+    )
   }, [items, q, dept, spec, sort])
 
   const reset = () => {
@@ -146,8 +153,9 @@ export function DirectoryList({
         </p>
         <label className="dl-field dl-sort">
           <span className="sr-only">Trier par</span>
-          <select value={sort} onChange={(e) => setSort(e.target.value as 'pertinence' | 'az')}>
+          <select value={sort} onChange={(e) => setSort(e.target.value as 'pertinence' | 'rating' | 'az')}>
             <option value="pertinence">Trier : pertinence</option>
+            <option value="rating">Trier : note Google</option>
             <option value="az">Trier : nom (A à Z)</option>
           </select>
         </label>
@@ -195,12 +203,15 @@ export function DirectoryList({
                     </span>
                   )}
                 </h3>
-                {(it.city || it.dept) && (
-                  <p className="dl-place">
-                    <Icon name="pin" /> {it.city}
-                    {it.dept && DEPARTEMENTS[it.dept] ? ` (${DEPARTEMENTS[it.dept]})` : ''}
-                  </p>
-                )}
+                <p className="dl-place">
+                  {(it.city || it.dept) && (
+                    <span>
+                      <Icon name="pin" /> {it.city}
+                      {it.dept && DEPARTEMENTS[it.dept] ? ` (${DEPARTEMENTS[it.dept]})` : ''}
+                    </span>
+                  )}
+                  {it.rating != null && it.reviews > 0 && <GoogleRating rating={it.rating} reviews={it.reviews} />}
+                </p>
                 {it.tags.length > 0 && (
                   <ul className="dl-tags">
                     {it.tags.slice(0, 4).map((t) => (

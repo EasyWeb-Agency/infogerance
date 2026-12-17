@@ -3,6 +3,7 @@ import { Breadcrumb } from '@/components/Breadcrumb'
 import { Faq } from '@/components/Faq'
 import { FounderAvatar } from '@/components/Founder'
 import { Icon } from '@/components/Icons'
+import { GoogleRating } from '@/components/GoogleRating'
 import { FinalCta } from '@/components/Landing'
 import { PlainText } from '@/components/PlainText'
 import { ProjectPortfolio } from '@/components/ProjectPortfolio'
@@ -160,6 +161,9 @@ export async function ProviderProfile({ p, preview = false }: { p: Provider; pre
                   <span>
                     <Icon name="pin" /> {place}
                   </span>
+                )}
+                {p.google?.rating != null && (p.google.reviews ?? 0) > 0 && (
+                  <GoogleRating rating={p.google.rating} reviews={p.google.reviews ?? 0} checkedAt={p.google.checkedAt} />
                 )}
               </p>
               {p.summary && <p className="pv-pitch">{p.summary.length > 220 ? `${p.summary.slice(0, 219).trimEnd()}…` : p.summary}</p>}

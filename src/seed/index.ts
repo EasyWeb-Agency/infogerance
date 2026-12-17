@@ -7,6 +7,7 @@ import { placeOf } from "../lib/billing";
 import { SECTORS, SERVICES } from "./services";
 import { seedProspectionTemplates } from "./prospection-templates";
 import { applyBillingGrid } from "./billing-grid";
+import { sql } from "@payloadcms/db-postgres";
 
 /**
  * Données de départ de Quel Infogérant. Idempotent : relancer le script met à jour au lieu de dupliquer.
@@ -148,6 +149,24 @@ for (const p of providers) {
 console.log(
   `Prestataires : ${created} créés (${providers.length} dans la base V1)`,
 );
+
+// Notes Google (extraction Google Maps du 09/12/2026) : une seule requête, ne remplit que les fiches sans note.
+{
+  const g = JSON.parse(await fs.readFile(path.join(dirname, "google-ratings.json"), "utf8")) as {
+    date: string;
+    ratings: Record<string, [string, number | null, number]>;
+  };
+  const rows = Object.entries(g.ratings).map(([slug, [placeId, rating, reviews]]) => ({ slug, placeId, rating, reviews }));
+  const res = await payload.db.drizzle.execute(sql`
+    UPDATE providers p SET
+      google_place_id = r."placeId",
+      google_rating = r.rating,
+      google_reviews = r.reviews,
+      google_checked_at = ${g.date}::timestamptz
+    FROM json_to_recordset(${JSON.stringify(rows)}::json) AS r(slug text, "placeId" text, rating numeric, reviews numeric)
+    WHERE p.slug = r.slug AND p.google_place_id IS NULL`);
+  console.log(`Notes Google : ${(res as { rowCount?: number }).rowCount ?? 0} fiches complétées`);
+}
 
 await applyBillingGrid(payload);
 await seedProspectionTemplates(payload);
