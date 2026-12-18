@@ -26,7 +26,26 @@ const listFr = (items: string[]) => (items.length < 2 ? items.join('') : `${item
  * bannière et identité, onglets collants, sections, bloc devis à droite.
  * `preview` : aperçu de l'entreprise depuis son espace (fiche publiée ou non).
  */
-export async function ProviderProfile({ p, preview = false }: { p: Provider; preview?: boolean }) {
+/** Initiales pour l'encart logo quand l'entreprise n'a pas de logo. */
+const initials = (name: string) =>
+  name
+    .replace(/[^\p{L}\p{N} ]/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join('')
+
+/** Certains textes importés contiennent des entités HTML (&rsquo;, &#039;) : on les décode à l'affichage. */
+const decode = (t: string) =>
+  t
+    .replace(/&rsquo;|&lsquo;|&#039;|&#39;|&apos;/g, '’')
+    .replace(/&quot;|&ldquo;|&rdquo;/g, '"')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+
+export async function ProviderProfile({ p: raw, preview = false }: { p: Provider; preview?: boolean }) {
+  const p: Provider = raw.summary ? { ...raw, summary: decode(raw.summary) } : raw
   const main = TRADES.find((t) => t.value === p.types?.[0]) ?? TRADES[0]
   const region = regionLabel(p.region)
   const place = [p.city, region].filter(Boolean).join(', ')
@@ -132,7 +151,9 @@ export async function ProviderProfile({ p, preview = false }: { p: Provider; pre
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={logo} alt={`Logo ${p.name}`} />
               ) : (
-                <span className="wordmark">{p.name}</span>
+                <span className="pv-initials" aria-hidden="true">
+                  {initials(p.name)}
+                </span>
               )}
             </div>
 

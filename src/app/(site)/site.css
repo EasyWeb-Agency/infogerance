@@ -2416,3 +2416,7 @@ dialog.ex{width:min(520px,calc(100vw - 32px))}
 /* Fiche prestataire : bouton de l'encart devis aligné sur le contenu, espace avant « Vous êtes … ? » */
 .rq-card>.btn{display:flex;justify-content:center;margin:14px 22px 22px;width:calc(100% - 44px)}
 .rp-side .prov-claim{margin-top:16px}
+/* Fiche : initiales quand il n'y a pas de logo */
+.pv-logo{display:grid;place-items:center;overflow:hidden}
+.pv-initials{font-size:44px;font-weight:800;letter-spacing:-.02em;color:var(--qi-gray-600);line-height:1}
+@media (max-width:760px){.pv-initials{font-size:30px}}
