@@ -21,7 +21,12 @@ const filled = (v: unknown) => (Array.isArray(v) ? v.length > 0 : v !== null && 
  * Complétude de la fiche, calculée sur ce qui est réellement renseigné.
  * Sert au tableau de bord (pas un score de visibilité inventé).
  */
-export function companyChecks(c: Company): Check[] {
+/** Réalisations publiées (les brouillons ne comptent pas). */
+function publishedProjects(v: unknown) {
+  return Array.isArray(v) ? v.filter((p) => !p || typeof p !== 'object' || (p as { status?: string }).status !== 'draft').length : 0
+}
+
+export function companyChecks(c: Company, opts: { reviews?: number } = {}): Check[] {
   const d = c.doc as unknown as Record<string, unknown>
   const summary = String(d.summary ?? '')
   const common: Check[] = [
@@ -35,8 +40,21 @@ export function companyChecks(c: Company): Check[] {
   return [
     ...common,
     { key: 'place', label: 'Indiquer votre ville et votre zone d’intervention', done: filled(d.city) && filled(d.serviceArea), href: '/espace/fiche#city', weight: 10 },
-    { key: 'certifications', label: 'Indiquer vos certifications (ExpertCyber, partenaires éditeurs…)', done: filled(d.certifications), href: '/espace/fiche#certifications', weight: 5 },
-    { key: 'projects', label: 'Ajouter au moins une réalisation', done: filled(d.projects), href: '/espace/realisations', weight: 10 },
+    {
+      key: 'certifications',
+      label: 'Indiquer vos certifications (ExpertCyber, partenaires éditeurs…)',
+      done: filled(d.certifications) || filled(d.certificationRequests),
+      href: '/espace/fiche#certifications',
+      weight: 5,
+    },
+    {
+      key: 'projects',
+      label: 'Ajouter au moins 2 réalisations publiées',
+      done: publishedProjects(d.projects) >= 2,
+      href: '/espace/realisations',
+      weight: 10,
+    },
+    { key: 'reviews', label: 'Obtenir au moins un avis client', done: (opts.reviews ?? 0) >= 1, href: '/espace/avis', weight: 10 },
   ]
 }
 

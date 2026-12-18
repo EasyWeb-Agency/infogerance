@@ -43,10 +43,19 @@ export default async function ReviewsPage() {
 
       <section className="esp-card">
         <h2 className="esp-h">Inviter vos clients</h2>
-        <p className="muted-s">Envoyez ce lien à vos clients pour qu’ils donnent leur avis sur votre fiche :</p>
-        <p className="mk-link">
-          <code>{link}</code>
-        </p>
+        {company.doc.status === 'published' ? (
+          <>
+            <p className="muted-s">Envoyez ce lien à vos clients pour qu’ils donnent leur avis sur votre fiche :</p>
+            <p className="mk-link">
+              <code>{link}</code>
+            </p>
+          </>
+        ) : (
+          <p className="notice">
+            Votre fiche n’est pas encore publiée : le lien pour recueillir des avis sera actif dès sa mise en ligne, après vérification par l’équipe
+            Quel Infogérant. Complétez votre fiche en attendant.
+          </p>
+        )}
         {pending.totalDocs > 0 && (
           <p className="muted-s">
             {pending.totalDocs} avis en cours de relecture.

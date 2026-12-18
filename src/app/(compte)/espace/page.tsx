@@ -20,7 +20,18 @@ export default async function Dashboard({ searchParams }: Props) {
   const hello = firstName(user.name)
   const claimName = user.claim ? (rel<{ name: string }>(user.claim.value)?.name ?? null) : null
 
-  const checks = company ? companyChecks(company) : []
+  const reviewCount = company
+    ? (
+        await (await getClient())
+          .count({
+            collection: 'reviews',
+            where: { and: [{ provider: { equals: company.doc.id } }, { status: { equals: 'published' } }] },
+            overrideAccess: true,
+          })
+          .catch(() => ({ totalDocs: 0 }))
+      ).totalDocs
+    : 0
+  const checks = company ? companyChecks(company, { reviews: reviewCount }) : []
   const score = company ? completeness(checks) : 0
   const todo = checks.filter((c) => !c.done)
   const href = company ? publicHref(company) : null
