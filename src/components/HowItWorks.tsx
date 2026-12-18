@@ -26,7 +26,7 @@ export function HowItWorks() {
                   <span className="track">
                     <i style={{ width: '33%' }} />
                   </span>
-                  <span>Étape 1 sur 3</span>
+                  <span>Votre demande</span>
                 </div>
                 <b className="mock-q">Votre besoin ?</b>
                 <div className="mock-choices">
@@ -43,6 +43,9 @@ export function HowItWorks() {
                     <Icon name="globe" /> Cloud
                   </span>
                 </div>
+                <svg className="mock-cursor" viewBox="0 0 20 20" width="20" height="20">
+                  <path d="M3 2l13 7-6 1.5L7.5 17z" fill="#111418" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
+                </svg>
               </div>
             </div>
             <div className="how-txt">
@@ -63,6 +66,12 @@ export function HowItWorks() {
                       <Icon name="phone" /> Rappel sous 24 h ouvrées
                     </span>
                   </div>
+                  <span className="eq">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
                 </div>
                 <ul>
                   <li>

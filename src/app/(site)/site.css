@@ -2453,3 +2453,42 @@ dialog.ex{width:min(520px,calc(100vw - 32px))}
 @keyframes how-pulse{0%{box-shadow:0 0 0 0 rgba(47,111,235,.35)}70%{box-shadow:0 0 0 10px rgba(47,111,235,0)}100%{box-shadow:0 0 0 0 rgba(47,111,235,0)}}
 @keyframes how-in{0%{opacity:0;transform:translateY(8px)}8%,80%{opacity:1;transform:none}92%,100%{opacity:0;transform:none}}
 @keyframes how-badge{0%,8%{transform:scale(.6);opacity:0}14%{transform:scale(1.12);opacity:1}20%,80%{transform:scale(1);opacity:1}92%,100%{opacity:0}}
+
+/* « Comment ça marche » : animation renforcée (curseur, égaliseur, arrivées en glissé, cartes flottantes) */
+.mock{position:relative}
+.mock-cursor{position:absolute;left:24%;top:96px;width:20px;height:20px;opacity:0;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 3px rgba(17,20,24,.25))}
+.call-head{position:relative}
+.eq{display:none;margin-left:auto;align-self:center;gap:3px;align-items:flex-end;height:18px}
+.eq i{display:block;width:3px;height:6px;border-radius:2px;background:#147A3D}
+@media (prefers-reduced-motion:no-preference){
+  .is-animated .how-cards>li .mock{animation:how-float 5s ease-in-out infinite}
+  .is-animated .how-cards>li:nth-child(2) .mock{animation-delay:-1.6s}
+  .is-animated .how-cards>li:nth-child(3) .mock{animation-delay:-3.2s}
+  .is-animated .mock-cursor{opacity:1;animation:how-cursor 6s ease-in-out infinite}
+  .is-animated .mock-choices span{transition:transform .2s}
+  .is-animated .mock-progress .track i{animation:how-progress2 6s ease-in-out infinite}
+  .is-animated .eq{display:flex}
+  .is-animated .eq i{animation:how-eq .9s ease-in-out infinite}
+  .is-animated .eq i:nth-child(2){animation-delay:.15s}
+  .is-animated .eq i:nth-child(3){animation-delay:.3s}
+  .is-animated .eq i:nth-child(4){animation-delay:.45s}
+  .is-animated .mock-call li svg{animation:how-tick 6s infinite}
+  .is-animated .mock-call li:nth-child(2) svg{animation-delay:.8s}
+  .is-animated .mock-call li:nth-child(3) svg{animation-delay:1.6s}
+  .is-animated .q-row{animation-name:how-slide}
+  .is-animated .how-cards>li{transition:transform .25s,box-shadow .25s}
+  .is-animated .how-cards>li:hover{transform:translateY(-4px)}
+}
+@keyframes how-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes how-cursor{
+  0%{left:40%;top:150px;transform:scale(1)}
+  8%{left:24%;top:96px;transform:scale(1)}10%{transform:scale(.8)}12%{transform:scale(1)}
+  25%{left:74%;top:96px;transform:scale(1)}27%{transform:scale(.8)}29%{transform:scale(1)}
+  50%{left:24%;top:138px;transform:scale(1)}52%{transform:scale(.8)}54%{transform:scale(1)}
+  75%{left:74%;top:138px;transform:scale(1)}77%{transform:scale(.8)}79%{transform:scale(1)}
+  100%{left:40%;top:150px}}
+@keyframes how-progress2{0%{width:8%}25%{width:33%}50%{width:66%}75%,92%{width:100%}100%{width:8%}}
+@keyframes how-eq{0%,100%{height:5px}50%{height:18px}}
+@keyframes how-tick{0%,6%{transform:scale(0)}12%{transform:scale(1.4)}18%,100%{transform:scale(1)}}
+@keyframes how-slide{0%{opacity:0;transform:translateX(40px)}10%{opacity:1;transform:translateX(-4px)}14%,80%{opacity:1;transform:none}92%,100%{opacity:0;transform:none}}
+.how-vis{height:182px}@media (max-width:980px){.how-vis{height:182px}}
