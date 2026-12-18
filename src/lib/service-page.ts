@@ -31,11 +31,14 @@ export async function loadServicePage(serviceSlug: string, segment?: string) {
   const subLinks = all
     .filter((c) => (typeof c.parent === 'object' ? c.parent?.id : c.parent) === hub.id && c.id !== service.id)
     .map((c) => ({ href: categoryHref(c), label: c.name }))
-  // Filtre « spécialité » : les sous-services du hub (le hub « prestataires » propose les grands services).
-  const specialties = (hub.slug === 'prestataires-informatiques'
-    ? all.filter((c) => !c.parent && c.id !== hub.id)
-    : all.filter((c) => (typeof c.parent === 'object' ? c.parent?.id : c.parent) === hub.id)
-  ).map((c) => ({ value: String(c.id), label: c.name }))
+  // Filtre « spécialité » : d'abord les sous-services du hub, puis les autres prestations des prestataires listés
+  // (la liste n'affiche ensuite que celles présentes sur la page).
+  const parentId = (c: (typeof all)[number]) => (typeof c.parent === 'object' ? c.parent?.id : c.parent)
+  const children = all.filter((c) => parentId(c) === hub.id)
+  const others = all.filter((c) => c.id !== service.id && c.id !== hub.id && !children.includes(c))
+  const specialties = [...children, ...others]
+    .filter((c) => c.id !== service.id)
+    .map((c) => ({ value: String(c.id), label: c.name }))
   return { hub, service, city, list, path, h1, cityLinks, subLinks, specialties, enough: list.length >= MIN_PROVIDERS_PER_PAGE }
 }
 

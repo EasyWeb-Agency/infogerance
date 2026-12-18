@@ -120,7 +120,7 @@ export function DirectoryList({
               setShown(PAGE)
             }}
           >
-            <option value="">Tous les départements</option>
+            <option value="">Par département</option>
             {depts.map(([d, n]) => (
               <option key={d} value={d}>
                 {d} · {DEPARTEMENTS[d] ?? d} ({n})
@@ -139,7 +139,7 @@ export function DirectoryList({
                 setShown(PAGE)
               }}
             >
-              <option value="">Toutes les spécialités</option>
+              <option value="">Par spécialité</option>
               {specs.map((s) => (
                 <option key={s.value} value={s.value}>
                   {s.label}
