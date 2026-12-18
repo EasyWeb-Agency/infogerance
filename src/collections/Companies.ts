@@ -102,7 +102,7 @@ const contactFields: Field[] = [
 export const Providers: CollectionConfig = {
   slug: 'providers',
   labels: { singular: 'Prestataire', plural: 'Prestataires' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'types', 'city', 'plan', 'verified'], group: 'Annuaires' },
+  admin: { useAsTitle: 'name', defaultColumns: ['name', 'status', 'types', 'city', 'plan'], group: 'Annuaires' },
   access: { read: publishedOnly, create: isStaff, update: ownCompany('provider'), delete: isStaff },
   hooks: { afterChange: [providerAfterChange] },
   fields: [
