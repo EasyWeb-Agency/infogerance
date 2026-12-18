@@ -5,7 +5,7 @@ import { Icon } from './Icons'
 /** « Comment ça marche » : 3 cartes, chacune avec un aperçu d'écran dessiné en HTML (aucune donnée réelle affichée). */
 export function HowItWorks() {
   return (
-    <section className="qi-how2" aria-labelledby="how-title">
+    <section className="qi-how2 is-animated" aria-labelledby="how-title">
       <div className="wrap">
         <div className="how-head">
           <div>

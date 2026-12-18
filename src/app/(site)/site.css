@@ -2420,3 +2420,36 @@ dialog.ex{width:min(520px,calc(100vw - 32px))}
 .pv-logo{display:grid;place-items:center;overflow:hidden}
 .pv-initials{font-size:44px;font-weight:800;letter-spacing:-.02em;color:var(--qi-gray-600);line-height:1}
 @media (max-width:760px){.pv-initials{font-size:30px}}
+/* Monogramme bien centré dans la carte du conseiller */
+.call-head span{display:revert}
+.call-head>div>span{display:flex;align-items:center;gap:6px}
+.call-head .f-mono{display:inline-grid;place-items:center}
+.call-head .f-mono>span{display:block;color:var(--qi-black);font-weight:800;font-size:inherit;margin:0}
+
+/* « Comment ça marche » animé (boucle de 6 s, coupée si l'utilisateur réduit les animations) */
+@media (prefers-reduced-motion:no-preference){
+  .is-animated .mock-progress .track i{animation:how-progress 6s ease-in-out infinite}
+  .is-animated .mock-choices span{animation:how-pick 6s infinite}
+  .is-animated .mock-choices span.on{animation-name:how-pick-first}
+  .is-animated .mock-choices span:nth-child(2){animation-delay:1.5s}
+  .is-animated .mock-choices span:nth-child(3){animation-delay:3s}
+  .is-animated .mock-choices span:nth-child(4){animation-delay:4.5s}
+  .is-animated .call-head>div>span svg{animation:how-ring 1.2s ease-in-out infinite;transform-origin:50% 50%}
+  .is-animated .call-head .f-mono{animation:how-pulse 2s ease-out infinite}
+  .is-animated .mock-call li{opacity:0;animation:how-in 6s infinite}
+  .is-animated .mock-call li:nth-child(2){animation-delay:.8s}
+  .is-animated .mock-call li:nth-child(3){animation-delay:1.6s}
+  .is-animated .q-row{opacity:0;animation:how-in 6s infinite}
+  .is-animated .q-row:nth-child(2){animation-delay:1s}
+  .is-animated .q-row:nth-child(3){animation-delay:2s}
+  .is-animated .q-row em{animation:how-badge 6s infinite}
+  .is-animated .q-row:nth-child(2) em{animation-delay:1s}
+  .is-animated .q-row:nth-child(3) em{animation-delay:2s}
+}
+@keyframes how-progress{0%{width:6%}40%,85%{width:33%}100%{width:6%}}
+@keyframes how-pick{0%,100%{border-color:var(--qi-gray-200);background:#fff;box-shadow:none}5%,22%{border-color:var(--qi-blue);background:var(--qi-blue-50);box-shadow:0 0 0 1px var(--qi-blue) inset}27%{border-color:var(--qi-gray-200);background:#fff;box-shadow:none}}
+@keyframes how-pick-first{0%,22%{border-color:var(--qi-blue);background:var(--qi-blue-50);box-shadow:0 0 0 1px var(--qi-blue) inset}27%,95%{border-color:var(--qi-gray-200);background:#fff;box-shadow:none}100%{border-color:var(--qi-blue);background:var(--qi-blue-50);box-shadow:0 0 0 1px var(--qi-blue) inset}}
+@keyframes how-ring{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(-14deg)}20%,40%{transform:rotate(14deg)}}
+@keyframes how-pulse{0%{box-shadow:0 0 0 0 rgba(47,111,235,.35)}70%{box-shadow:0 0 0 10px rgba(47,111,235,0)}100%{box-shadow:0 0 0 0 rgba(47,111,235,0)}}
+@keyframes how-in{0%{opacity:0;transform:translateY(8px)}8%,80%{opacity:1;transform:none}92%,100%{opacity:0;transform:none}}
+@keyframes how-badge{0%,8%{transform:scale(.6);opacity:0}14%{transform:scale(1.12);opacity:1}20%,80%{transform:scale(1);opacity:1}92%,100%{opacity:0}}
