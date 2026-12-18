@@ -91,13 +91,12 @@ export function ProfileForm({ v, options }: { v: ProfileValues; options: Profile
   const [bannerRemoved, setBannerRemoved] = useState(false)
   const [newCerts, setNewCerts] = useState(1)
   const [removedReq, setRemovedReq] = useState<number[]>([])
-  // L'enregistrement rafraîchit la page : on garde la position de lecture.
-  const scrollY = useRef<number | null>(null)
+  // Après l'enregistrement : retour en haut de la fiche, où s'affiche le message de confirmation.
+  const saved = useRef(false)
   useEffect(() => {
-    if (state && scrollY.current != null) {
-      const y = scrollY.current
-      requestAnimationFrame(() => window.scrollTo({ top: y }))
-      scrollY.current = null
+    if (state && saved.current) {
+      saved.current = false
+      requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }))
     }
   }, [state])
 
@@ -106,13 +105,14 @@ export function ProfileForm({ v, options }: { v: ProfileValues; options: Profile
     const fd = new FormData(e.currentTarget)
     if (bannerBlob) fd.set('banner', bannerBlob, 'banniere.jpg')
     else if (bannerRemoved) fd.set('remove-banner', '1')
-    scrollY.current = window.scrollY
+    saved.current = true
     startTransition(() => action(fd))
   }
   const families = [...new Set(options.categories.map((c) => c.family))]
 
   return (
     <form onSubmit={submit} className="esp-form" noValidate>
+      <Notice state={state} />
       <Section title="Identité" hint="Le nom de l’entreprise est modifié par l’équipe Quel Infogérant, sur demande.">
         <div className="logo-field" id="logo">
           <span className="logo-preview">
