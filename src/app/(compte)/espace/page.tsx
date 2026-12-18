@@ -83,7 +83,7 @@ export default async function Dashboard({ searchParams }: Props) {
               </p>
             </div>
             {(href || company.kind === 'provider') && (
-              <Link className="btn btn-primary btn-sm" href={company.kind === 'provider' ? PREVIEW_HREF : href!}>
+              <Link className="btn btn-primary btn-sm" href={company.kind === 'provider' ? PREVIEW_HREF : href!} target="_blank" rel="noopener">
                 <Icon name="eye" /> Voir ma fiche publique
               </Link>
             )}

@@ -50,7 +50,7 @@ export function EspaceNav({
           <span className="esp-company-text">
             <b>{company?.name ?? 'Fiche en attente'}</b>
             {company?.publicHref ? (
-              <Link href={company.publicHref} target="_blank">
+              <Link href={company.publicHref} target="_blank" rel="noopener">
                 Voir la fiche publique
               </Link>
             ) : (

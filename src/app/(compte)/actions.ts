@@ -63,6 +63,10 @@ export type SignupResult = { ok: true } | { ok: false; errors: SignupErrors; mes
 
 const numList = (v: unknown, max = 60) => (Array.isArray(v) ? v.map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, max) : [])
 
+/** En production (Vercel), les images vont dans Vercel Blob : sans BLOB_READ_WRITE_TOKEN, l'envoi échouerait (disque en lecture seule). */
+const uploadsReady = () => !process.env.VERCEL || Boolean(process.env.BLOB_READ_WRITE_TOKEN) || Boolean(process.env.S3_BUCKET)
+const UPLOADS_OFF = 'L’envoi d’images est momentanément indisponible. Enregistrez sans image, puis réessayez plus tard.'
+
 export async function signup(raw: SignupInput, logo?: File | null): Promise<SignupResult> {
   try {
     return await signupUnsafe(raw, logo)
@@ -127,7 +131,7 @@ async function signupUnsafe(raw: SignupInput, logo?: File | null): Promise<Signu
 
   // Logo facultatif (PNG, JPEG ou WebP, 2 Mo au plus).
   let logoId: number | undefined
-  if (!claim && logo && typeof logo === 'object' && 'size' in logo && logo.size > 0) {
+  if (!claim && uploadsReady() && logo && typeof logo === 'object' && 'size' in logo && logo.size > 0) {
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(logo.type)) return { ok: false, errors: { companyName: 'Logo : format PNG, JPEG ou WebP.' } }
     if (logo.size > 2 * 1024 * 1024) return { ok: false, errors: { companyName: 'Logo : 2 Mo maximum.' } }
     try {
@@ -433,13 +437,19 @@ export async function saveProfile(_: FormState, form: FormData): Promise<FormSta
   if (file && typeof file === 'object' && 'size' in file && file.size > 0) {
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) return { error: 'Logo : format PNG, JPEG ou WebP.' }
     if (file.size > 2 * 1024 * 1024) return { error: 'Logo : 2 Mo maximum.' }
-    const media = await payload.create({
-      collection: 'media',
-      data: { alt: `Logo ${company.doc.name}`, credit: company.doc.name },
-      file: { data: Buffer.from(await file.arrayBuffer()), mimetype: file.type, name: `logo-${company.doc.slug}-${Date.now()}.${file.type.split('/')[1]}`, size: file.size },
-      overrideAccess: true,
-    })
-    logo = media.id
+    if (!uploadsReady()) return { error: UPLOADS_OFF }
+    try {
+      const media = await payload.create({
+        collection: 'media',
+        data: { alt: `Logo ${company.doc.name}`, credit: company.doc.name },
+        file: { data: Buffer.from(await file.arrayBuffer()), mimetype: file.type, name: `logo-${company.doc.slug}-${Date.now()}.${file.type.split('/')[1]}`, size: file.size },
+        overrideAccess: true,
+      })
+      logo = media.id
+    } catch (err) {
+      payload.logger.error({ err }, 'Fiche : logo non enregistré')
+      return { error: 'Le logo n’a pas pu être enregistré. Réessayez dans quelques minutes.' }
+    }
   }
 
   // Bannière (facultative) : réduite dans le navigateur, 3 Mo max à l'arrivée. « remove-banner » la retire.
@@ -448,13 +458,19 @@ export async function saveProfile(_: FormState, form: FormData): Promise<FormSta
   if (bannerFile && typeof bannerFile === 'object' && 'size' in bannerFile && bannerFile.size > 0) {
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(bannerFile.type)) return { error: 'Bannière : format PNG, JPEG ou WebP.' }
     if (bannerFile.size > 3 * 1024 * 1024) return { error: 'Bannière : 3 Mo maximum.' }
-    const media = await payload.create({
-      collection: 'media',
-      data: { alt: `Bannière ${company.doc.name}`, credit: company.doc.name },
-      file: { data: Buffer.from(await bannerFile.arrayBuffer()), mimetype: bannerFile.type, name: `banniere-${company.doc.slug}-${Date.now()}.${bannerFile.type.split('/')[1]}`, size: bannerFile.size },
-      overrideAccess: true,
-    })
-    banner = media.id
+    if (!uploadsReady()) return { error: UPLOADS_OFF }
+    try {
+      const media = await payload.create({
+        collection: 'media',
+        data: { alt: `Bannière ${company.doc.name}`, credit: company.doc.name },
+        file: { data: Buffer.from(await bannerFile.arrayBuffer()), mimetype: bannerFile.type, name: `banniere-${company.doc.slug}-${Date.now()}.${bannerFile.type.split('/')[1]}`, size: bannerFile.size },
+        overrideAccess: true,
+      })
+      banner = media.id
+    } catch (err) {
+      payload.logger.error({ err }, 'Fiche : bannière non enregistrée')
+      return { error: 'La bannière n’a pas pu être enregistrée. Réessayez dans quelques minutes.' }
+    }
   } else if (form.get('remove-banner') === '1') banner = null
 
   try {

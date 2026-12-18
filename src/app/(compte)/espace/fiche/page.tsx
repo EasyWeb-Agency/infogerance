@@ -68,7 +68,7 @@ export default async function FichePage() {
           <h1>Ma fiche</h1>
           <p>Ce que les acheteurs voient de votre entreprise. Les informations servent aussi à vous attribuer les bons projets.</p>
         </div>
-        <Link className="btn btn-primary" href={PREVIEW_HREF}>
+        <Link className="btn btn-primary" href={PREVIEW_HREF} target="_blank" rel="noopener">
           <Icon name="eye" /> Voir ma fiche publique
         </Link>
       </header>

@@ -61,13 +61,19 @@ export async function saveProject(_: ProjectState, form: FormData): Promise<Proj
     if (photos.length >= MAX_PROJECT_PHOTOS) break
     if (!(file && typeof file === 'object' && 'size' in file) || !file.size) continue
     if (!IMAGE_TYPES.includes(file.type) || file.size > 2 * 1024 * 1024) continue
-    const media = await payload.create({
-      collection: 'media',
-      data: { alt: `${title || 'Réalisation'} – ${provider.name}`, credit: provider.name },
-      file: { data: Buffer.from(await file.arrayBuffer()), mimetype: file.type, name: `realisation-${provider.slug}-${Date.now()}-${photos.length}.jpg`, size: file.size },
-      overrideAccess: true,
-    })
-    photos.push(media.id)
+    // En production sans stockage d'images (Vercel Blob), on ignore la photo plutôt que de faire échouer l'enregistrement.
+    if (process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN && !process.env.S3_BUCKET) break
+    try {
+      const media = await payload.create({
+        collection: 'media',
+        data: { alt: `${title || 'Réalisation'} – ${provider.name}`, credit: provider.name },
+        file: { data: Buffer.from(await file.arrayBuffer()), mimetype: file.type, name: `realisation-${provider.slug}-${Date.now()}-${photos.length}.jpg`, size: file.size },
+        overrideAccess: true,
+      })
+      photos.push(media.id)
+    } catch (err) {
+      payload.logger.error({ err }, 'Réalisation : photo non enregistrée')
+    }
   }
 
   const allowedCats = new Set((await payload.find({ collection: 'categories', limit: 300, depth: 0, select: { name: true } })).docs.map((c) => c.id))
