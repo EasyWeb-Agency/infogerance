@@ -2406,3 +2406,10 @@ dialog.ex{width:min(520px,calc(100vw - 32px))}
 .dl-place{flex-wrap:wrap;gap:6px 16px}
 .dl-place>span:first-child{display:inline-flex;align-items:center;gap:6px}
 .pv-meta .g-rating{margin-left:14px}
+/* Espace entreprise : certifications */
+.cert-list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:8px}
+.cert-list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--qi-gray-200);border-radius:8px;font-size:15px}
+.cert-list svg.i{width:16px;height:16px;color:#147A3D}
+.cert-st{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--qi-orange-50);color:var(--qi-orange-text)}
+.cert-st.is-ok{background:#E7F6EC;color:#147A3D}
+.cert-rm{margin-left:auto;border:0;background:none;color:var(--qi-gray-600);font:600 13px var(--font-body);cursor:pointer;text-decoration:underline}

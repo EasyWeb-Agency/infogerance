@@ -24,6 +24,7 @@ export async function AdminTodo({ payload }: { payload: Payload }) {
     { label: 'Avis à modérer', hint: 'publier ou refuser', collection: 'reviews', where: { status: { equals: 'pending' } } },
     { label: 'Réponses d’entreprises à relire', hint: 'recopier dans « Réponse publiée »', collection: 'reviews', where: { replyDraft: { exists: true } } },
     { label: 'Fiches revendiquées à valider', hint: 'vérifier l’interlocuteur, puis rattacher la fiche', collection: 'users', where: { 'claim.value': { exists: true } } },
+    { label: 'Certifications à vérifier', hint: 'proposées par les entreprises, avec un lien de preuve', collection: 'providers', where: { 'certificationRequests.label': { exists: true } } },
     { label: 'Fiches entreprises en brouillon', hint: 'créées à l’inscription, à vérifier et publier', collection: 'providers', where: { status: { equals: 'draft' } } },
     { label: 'Prospection : réponses à traiter', hint: 'entreprises qui ont répondu à un e-mail', collection: 'prospects', where: { status: { equals: 'replied' } } },
   ] as const

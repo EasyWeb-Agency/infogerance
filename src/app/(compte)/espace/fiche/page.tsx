@@ -48,6 +48,11 @@ export default async function FichePage() {
     vat: d.vat ?? '',
     foundedYear: d.foundedYear ? String(d.foundedYear) : '',
     languages: (d as Provider).languages ?? [],
+    certifications: (p.certifications ?? []).map((c) => ({ label: c.label, url: c.url ?? '' })),
+    certificationRequests: ((p as { certificationRequests?: { label: string; url?: string | null }[] }).certificationRequests ?? []).map((c) => ({
+      label: c.label,
+      url: c.url ?? '',
+    })),
     categories: idList(d.categories),
     types: company.kind === 'provider' ? (p.types ?? []) : [],
     city: p.city ?? '',

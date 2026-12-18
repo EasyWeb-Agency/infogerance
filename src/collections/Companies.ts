@@ -231,6 +231,20 @@ export const Providers: CollectionConfig = {
         { name: 'url', label: 'Source', type: 'text' },
       ],
     },
+    {
+      name: 'certificationRequests',
+      label: 'Certifications proposées par l’entreprise',
+      type: 'array',
+      admin: {
+        description:
+          'Proposées depuis l’espace entreprise. Vérifier la source, recopier dans « Certifications et labels » si elle est confirmée, puis supprimer la ligne.',
+      },
+      fields: [
+        { name: 'label', label: 'Certification', type: 'text', required: true },
+        { name: 'url', label: 'Preuve (lien)', type: 'text' },
+        { name: 'requestedAt', label: 'Proposée le', type: 'date' },
+      ],
+    },
     { ...sourcesField, access: { update: isStaffField } } as Field,
     ...contactFields,
     ...commercialFields,

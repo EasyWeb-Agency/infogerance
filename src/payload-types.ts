@@ -407,6 +407,17 @@ export interface Provider {
       }[]
     | null;
   /**
+   * Proposées depuis l’espace entreprise. Vérifier la source, recopier dans « Certifications et labels » si elle est confirmée, puis supprimer la ligne.
+   */
+  certificationRequests?:
+    | {
+        label: string;
+        url?: string | null;
+        requestedAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * D'où viennent les chiffres (fiche technique, site du fabricant…). Obligatoire pour publier des caractéristiques.
    */
   sources?:
@@ -1161,6 +1172,14 @@ export interface ProvidersSelect<T extends boolean = true> {
     | {
         label?: T;
         url?: T;
+        id?: T;
+      };
+  certificationRequests?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        requestedAt?: T;
         id?: T;
       };
   sources?:

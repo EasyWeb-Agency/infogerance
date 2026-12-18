@@ -431,6 +431,18 @@ export async function saveProfile(_: FormState, form: FormData): Promise<FormSta
     languages: list(form, 'languages').filter((l) => LANGUAGES.some((x) => x.value === l)) as never,
   }
 
+  // Certifications proposées : en attente de vérification par l'équipe (jamais publiées directement).
+  const certLabels = form.getAll('cert-label').map((x) => clip(x, 120))
+  const certUrls = form.getAll('cert-url').map((x) => normalizeUrl(clip(x, 300)))
+  const existingReq = ((company.doc as { certificationRequests?: { label: string; url?: string | null; requestedAt?: string | null }[] })
+    .certificationRequests ?? []).map(({ label, url, requestedAt }) => ({ label, url, requestedAt }))
+  const removed = new Set(form.getAll('cert-remove').map(String))
+  const keptReq = existingReq.filter((_, i) => !removed.has(String(i)))
+  const newReq = certLabels
+    .map((label, i) => ({ label, url: certUrls[i] || null, requestedAt: new Date().toISOString() }))
+    .filter((r) => r.label && !keptReq.some((k) => k.label.toLowerCase() === r.label.toLowerCase()))
+  const certificationRequests = [...keptReq, ...newReq].slice(0, 20)
+
   // Logo (facultatif) : PNG, JPEG ou WebP, 2 Mo max.
   const file = form.get('logo')
   let logo: number | undefined
@@ -484,6 +496,7 @@ export async function saveProfile(_: FormState, form: FormData): Promise<FormSta
         data: {
           ...common,
           ...(logo ? { logo } : {}),
+          certificationRequests,
           ...(banner !== undefined ? { banner } : {}),
           types: types as never,
           city: clip(form.get('city'), 80),

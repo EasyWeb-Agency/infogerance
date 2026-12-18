@@ -1,6 +1,6 @@
 'use client'
 
-import { startTransition, useActionState, useState } from 'react'
+import { startTransition, useActionState, useEffect, useRef, useState } from 'react'
 import { saveProfile } from '@/app/(compte)/actions'
 import { EMPLOYEES, PROVIDER_TYPES } from '@/lib/company'
 import { Notice } from './AuthForms'
@@ -26,6 +26,9 @@ export type ProfileValues = {
   vat: string
   foundedYear: string
   languages: string[]
+  /** Certifications vérifiées (modifiées par l'équipe) et propositions en attente. */
+  certifications: { label: string; url: string }[]
+  certificationRequests: { label: string; url: string }[]
   categories: number[]
   // prestataire
   types: string[]
@@ -86,12 +89,24 @@ export function ProfileForm({ v, options }: { v: ProfileValues; options: Profile
   const [banner, setBanner] = useState<string | null>(v.banner)
   const [bannerBlob, setBannerBlob] = useState<Blob | null>(null)
   const [bannerRemoved, setBannerRemoved] = useState(false)
+  const [newCerts, setNewCerts] = useState(1)
+  const [removedReq, setRemovedReq] = useState<number[]>([])
+  // L'enregistrement rafraîchit la page : on garde la position de lecture.
+  const scrollY = useRef<number | null>(null)
+  useEffect(() => {
+    if (state && scrollY.current != null) {
+      const y = scrollY.current
+      requestAnimationFrame(() => window.scrollTo({ top: y }))
+      scrollY.current = null
+    }
+  }, [state])
 
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const fd = new FormData(e.currentTarget)
     if (bannerBlob) fd.set('banner', bannerBlob, 'banniere.jpg')
     else if (bannerRemoved) fd.set('remove-banner', '1')
+    scrollY.current = window.scrollY
     startTransition(() => action(fd))
   }
   const families = [...new Set(options.categories.map((c) => c.family))]
@@ -321,6 +336,57 @@ export function ProfileForm({ v, options }: { v: ProfileValues; options: Profile
             ))}
           </div>
         </fieldset>
+      </Section>
+
+
+      <Section
+        id="certifications"
+        title="Certifications et labels"
+        hint="ExpertCyber, PASSI, ISO 27001, partenariats éditeurs (Microsoft, Fortinet…). Chaque certification est vérifiée par l’équipe avant d’apparaître sur la fiche : indiquez un lien qui la prouve (annuaire de l’organisme, page partenaire de l’éditeur)."
+      >
+        {v.certifications.length > 0 && (
+          <ul className="cert-list">
+            {v.certifications.map((c) => (
+              <li key={c.label}>
+                <Icon name="check" /> <b>{c.label}</b> <span className="cert-st is-ok">Vérifiée</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {v.certificationRequests.length > 0 && (
+          <ul className="cert-list">
+            {v.certificationRequests.map((c, i) =>
+              removedReq.includes(i) ? null : (
+                <li key={`${c.label}-${i}`}>
+                  <b>{c.label}</b> <span className="cert-st">En attente de vérification</span>
+                  <button type="button" className="cert-rm" onClick={() => setRemovedReq((r) => [...r, i])}>
+                    Retirer
+                  </button>
+                </li>
+              ),
+            )}
+          </ul>
+        )}
+        {removedReq.map((i) => (
+          <input key={i} type="hidden" name="cert-remove" value={i} />
+        ))}
+        {Array.from({ length: newCerts }).map((_, i) => (
+          <div className="qrow" key={i}>
+            <div className="qinput">
+              <label htmlFor={`cert-label-${i}`}>Certification</label>
+              <input id={`cert-label-${i}`} name="cert-label" placeholder="Ex. ExpertCyber" maxLength={120} />
+            </div>
+            <div className="qinput">
+              <label htmlFor={`cert-url-${i}`}>Lien de preuve</label>
+              <input id={`cert-url-${i}`} name="cert-url" inputMode="url" placeholder="https://…" />
+            </div>
+          </div>
+        ))}
+        {newCerts < 5 && (
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setNewCerts((n) => n + 1)}>
+            Ajouter une autre certification
+          </button>
+        )}
       </Section>
 
       <div className="esp-savebar">
