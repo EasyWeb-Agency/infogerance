@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Payload, PayloadRequest } from 'payload'
 import type { Mail } from './templates'
 
 /** Adresse qui reçoit les alertes de l'équipe (nouvelles demandes, inscriptions, avis). */
@@ -24,7 +24,12 @@ export async function sendMail(payload: Payload, to: string | string[] | null | 
 }
 
 /** Adresses d'une entreprise : comptes rattachés, sinon e-mail de la fiche. */
-export async function companyRecipients(payload: Payload, kind: 'provider', id: number, opts: { digest?: boolean } = {}) {
+export async function companyRecipients(
+  payload: Payload,
+  kind: 'provider',
+  id: number,
+  opts: { digest?: boolean; req?: PayloadRequest } = {},
+) {
   const users = await payload.find({
     collection: 'users',
     where: { [kind]: { equals: id } },
@@ -32,11 +37,13 @@ export async function companyRecipients(payload: Payload, kind: 'provider', id: 
     depth: 0,
     overrideAccess: true,
     select: { email: true, mailDigest: true },
+    // Dans un hook, on réutilise la transaction en cours (pas de connexion supplémentaire).
+    ...(opts.req ? { req: opts.req } : {}),
   })
   const emails = users.docs.filter((u) => !opts.digest || u.mailDigest !== false).map((u) => u.email)
   if (emails.length || opts.digest) return emails
   const doc = await payload
-    .findByID({ collection: 'providers', id, depth: 0, overrideAccess: true, select: { email: true } })
+    .findByID({ collection: 'providers', id, depth: 0, overrideAccess: true, select: { email: true }, ...(opts.req ? { req: opts.req } : {}) })
     .catch(() => null)
   return doc?.email ? [doc.email] : []
 }

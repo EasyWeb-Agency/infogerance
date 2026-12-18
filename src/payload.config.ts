@@ -66,10 +66,10 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
     // Fonctions serverless : peu de connexions par instance, rendues vite au pooler Supabase
-    // (en mode session, le pooler plafonne à 15 clients pour tout le projet ; préférer le mode transaction, port 6543).
+    // (base derrière le pooler Supabase en mode transaction, port 6543 : 10 connexions par instance. À 2, une sauvegarde de l'admin se bloquait elle-même : transaction + vérification du verrou + hooks).
     pool: {
       connectionString: process.env.DATABASE_URI || process.env.DATABASE_URL || process.env.POSTGRES_URL || '',
-      max: Number(process.env.DB_POOL_MAX || 2),
+      max: Number(process.env.DB_POOL_MAX || 10),
       idleTimeoutMillis: 5000,
       connectionTimeoutMillis: 15000,
     },

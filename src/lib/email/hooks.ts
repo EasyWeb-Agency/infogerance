@@ -162,7 +162,7 @@ function companyHook(kind: 'provider'): CollectionAfterChangeHook<Provider> {
     const correction = (doc.correctionRequest ?? '').trim()
     const correctionChanged = correction && correction !== (previousDoc?.correctionRequest ?? '').trim()
     if (!published && !correctionChanged) return doc
-    const to = await companyRecipients(payload, kind, doc.id)
+    const to = await companyRecipients(payload, kind, doc.id, { req })
     if (published) {
       const path = kind === 'provider' ? `/prestataire/${doc.slug}` : `/marques/${doc.slug}`
       await sendMail(payload, to, T.companyPublished(doc.name, path, kind === 'provider'))
