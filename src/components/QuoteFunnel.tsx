@@ -6,6 +6,8 @@ import { submitQuote } from '@/app/(tunnel)/devis/actions'
 import {
   BUDGET,
   NEEDS,
+  TOPICS,
+  DESCRIPTION_MIN,
   SITUATION,
   STEP_FIELDS,
   TIMELINE,
@@ -22,7 +24,7 @@ export type QuoteService = { value: string; label: string }
 
 const DRAFT_KEY = 'qi-devis-brouillon'
 const SENT_KEY = 'qi-lead-sent'
-const STEP_NAMES = ['Votre besoin', 'Votre projet', 'Vos coordonnées']
+const STEP_NAMES = ['Votre besoin', 'Votre entreprise', 'Vos coordonnées']
 
 function Err({ id, msg }: { id: string; msg?: string }) {
   if (!msg) return null
@@ -77,7 +79,7 @@ export function QuoteFunnel({
   account = null,
 }: {
   services: QuoteService[]
-  initial: { service?: string; postcode?: string; provider?: { slug: string; name: string } | null }
+  initial: { topic?: string; postcode?: string; provider?: { slug: string; name: string } | null }
   account?: QuoteAccount | null
 }) {
   const [step, setStep] = useState(0)
@@ -87,7 +89,8 @@ export function QuoteFunnel({
   const [done, setDone] = useState<{ reference: string; token?: string; linked?: boolean } | null>(null)
   const top = useRef<HTMLDivElement>(null)
   const [d, setD] = useState<QuoteInput>(() => ({
-    service: initial.service || services[0]?.value || 'infogerance',
+    topic: initial.topic || '',
+    service: TOPICS.find((t) => t.value === initial.topic)?.service ?? '',
     otherService: '',
     postcode: initial.postcode || '',
     workstations: '',
@@ -116,7 +119,7 @@ export function QuoteFunnel({
       setD((x) => ({
         ...x,
         ...draft,
-        service: initial.service || draft.service || x.service,
+        topic: initial.topic || draft.topic || x.topic,
         postcode: initial.postcode || draft.postcode || x.postcode,
         sourcePage: document.referrer || window.location.href,
         startedAt: Date.now(),
@@ -175,7 +178,13 @@ export function QuoteFunnel({
     scrollTop()
   }
 
-  const serviceLabel = d.service === 'autre' ? d.otherService || 'Autre besoin' : labelOf(services, d.service)
+  const pickTopic = (v: string) => {
+    const t = TOPICS.find((x) => x.value === v)
+    setD((x) => ({ ...x, topic: v, service: t?.service ?? '' }))
+    setErrors((e) => ({ ...e, topic: undefined }))
+  }
+  const serviceLabel =
+    d.topic === 'autre' ? d.otherService || 'Autre besoin' : labelOf(TOPICS, d.topic) || labelOf(services, d.service) || 'Besoin informatique'
 
   return (
     <div className="qi-funnel" ref={top}>
@@ -186,6 +195,7 @@ export function QuoteFunnel({
         <span>Gratuit · Sans engagement</span>
       </header>
 
+      <div className={done ? 'qi-fgrid is-done' : 'qi-fgrid'}>
       <div className="qi-fcard">
         {done ? (
           <div className="qi-done">
@@ -283,42 +293,69 @@ export function QuoteFunnel({
             {step === 0 && (
               <>
                 <div>
-                  <h1>Parlez-nous de votre entreprise</h1>
-                  <p className="qi-muted">2 minutes suffisent. Vous pouvez modifier vos réponses à tout moment.</p>
+                  <h1>Quel est votre besoin ?</h1>
+                  <p className="qi-muted">2 minutes suffisent. Un conseiller relit chaque demande avant de la transmettre.</p>
                 </div>
-                <div className="qi-row">
-                  <label className="qi-field">
-                    <span>Votre besoin</span>
-                    <select value={d.service} onChange={(e) => set('service', e.target.value)}>
-                      {services.map((s) => (
-                        <option key={s.value} value={s.value}>
-                          {s.label}
-                        </option>
-                      ))}
-                      <option value="autre">Autre besoin informatique</option>
-                    </select>
-                    <Err id="service-err" msg={errors.service} />
-                  </label>
-                  <label className="qi-field">
-                    <span>Code postal</span>
-                    <input
-                      value={d.postcode}
-                      onChange={(e) => set('postcode', e.target.value.replace(/\D/g, '').slice(0, 5))}
-                      inputMode="numeric"
-                      autoComplete="postal-code"
-                      placeholder="Ex : 31000"
-                      aria-invalid={!!errors.postcode}
-                    />
-                    <Err id="postcode-err" msg={errors.postcode} />
-                  </label>
-                </div>
-                {d.service === 'autre' && (
+                <fieldset className="qi-q" aria-describedby={errors.topic ? 'topic-err' : undefined}>
+                  <legend>Vous cherchez un prestataire pour…</legend>
+                  <div className="qi-topics">
+                    {TOPICS.map((t) => (
+                      <label key={t.value} className={d.topic === t.value ? 'is-on' : ''}>
+                        <input type="radio" name="topic" value={t.value} checked={d.topic === t.value} onChange={() => pickTopic(t.value)} />
+                        <span className="ic" aria-hidden="true">
+                          <Icon name={t.icon} />
+                        </span>
+                        <span>
+                          <b>{t.label}</b>
+                          <small>{t.sub}</small>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                  <Err id="topic-err" msg={errors.topic} />
+                </fieldset>
+                {d.topic === 'autre' && (
                   <label className="qi-field">
                     <span>Précisez votre besoin</span>
-                    <input value={d.otherService} onChange={(e) => set('otherService', e.target.value)} placeholder="Ex : migration Microsoft 365" />
+                    <input value={d.otherService} onChange={(e) => set('otherService', e.target.value)} placeholder="Ex : déménagement de bureaux, nouveau logiciel métier" />
                     <Err id="otherService-err" msg={errors.otherService} />
                   </label>
                 )}
+                <label className="qi-field">
+                  <span>Décrivez votre projet en quelques lignes</span>
+                  <textarea
+                    rows={4}
+                    value={d.description}
+                    onChange={(e) => set('description', e.target.value)}
+                    placeholder="Ex : cabinet de 12 personnes, notre prestataire ne répond plus, nous voulons une sauvegarde fiable et un support réactif."
+                    aria-invalid={!!errors.description}
+                  />
+                  <small className="qi-count">
+                    {d.description.trim().length < DESCRIPTION_MIN ? `Encore ${DESCRIPTION_MIN - d.description.trim().length} caractères au moins` : 'Merci, c’est parfait.'}
+                  </small>
+                  <Err id="description-err" msg={errors.description} />
+                </label>
+                <label className="qi-field qi-field-cp">
+                  <span>Code postal de votre entreprise</span>
+                  <input
+                    value={d.postcode}
+                    onChange={(e) => set('postcode', e.target.value.replace(/\D/g, '').slice(0, 5))}
+                    inputMode="numeric"
+                    autoComplete="postal-code"
+                    placeholder="Ex : 31000"
+                    aria-invalid={!!errors.postcode}
+                  />
+                  <Err id="postcode-err" msg={errors.postcode} />
+                </label>
+              </>
+            )}
+
+            {step === 1 && (
+              <>
+                <div>
+                  <h1>Votre entreprise et votre projet</h1>
+                  <p className="qi-muted">Ces réponses permettent de choisir des prestataires adaptés à votre taille.</p>
+                </div>
                 <Tiles
                   name="workstations"
                   legend="Combien de postes informatiques ?"
@@ -328,9 +365,11 @@ export function QuoteFunnel({
                   cols={5}
                   error={errors.workstations}
                 />
+                <Tiles name="situation" legend="Votre situation actuelle" options={SITUATION} value={d.situation} onChange={(v) => set('situation', v)} error={errors.situation} />
+                <Tiles name="timeline" legend="Quand voulez-vous démarrer ?" options={TIMELINE} value={d.timeline} onChange={(v) => set('timeline', v)} cols={4} error={errors.timeline} />
                 <Tiles
                   name="needs"
-                  legend="Quelles prestations vous intéressent ? (facultatif)"
+                  legend="Autres prestations utiles (facultatif)"
                   options={NEEDS}
                   value={d.needs}
                   onChange={toggleNeed}
@@ -338,27 +377,7 @@ export function QuoteFunnel({
                   cols={2}
                   error={errors.needs}
                 />
-              </>
-            )}
-
-            {step === 1 && (
-              <>
-                <div>
-                  <h1>Où en êtes-vous ?</h1>
-                  <p className="qi-muted">Ces réponses permettent de vous orienter vers les bons prestataires.</p>
-                </div>
-                <Tiles name="situation" legend="Votre situation actuelle" options={SITUATION} value={d.situation} onChange={(v) => set('situation', v)} error={errors.situation} />
-                <Tiles name="timeline" legend="Quand voulez-vous démarrer ?" options={TIMELINE} value={d.timeline} onChange={(v) => set('timeline', v)} cols={4} error={errors.timeline} />
                 <Tiles name="budget" legend="Budget mensuel envisagé (facultatif)" options={BUDGET} value={d.budget} onChange={(v) => set('budget', d.budget === v ? '' : v)} cols={5} error={errors.budget} />
-                <label className="qi-field">
-                  <span>Précisions (facultatif)</span>
-                  <textarea
-                    rows={3}
-                    value={d.description}
-                    onChange={(e) => set('description', e.target.value)}
-                    placeholder="Ex : 2 sites, serveur à remplacer, incident récent…"
-                  />
-                </label>
               </>
             )}
 
@@ -438,6 +457,41 @@ export function QuoteFunnel({
             </div>
           </form>
         )}
+      </div>
+      {!done && (
+        <aside className="qi-faside" aria-label="Comment ça marche">
+          <h2>
+            <Icon name="clock" /> Comment ça marche
+          </h2>
+          <ol>
+            {[
+              ['Votre besoin', 'Le type de prestation et votre projet en quelques lignes.'],
+              ['Votre entreprise', 'Nombre de postes, situation actuelle, délai.'],
+              ['Vos coordonnées', 'Transmises à 3 prestataires au plus.'],
+              ['Un conseiller vous rappelle', 'Sous 24 h ouvrées, puis vous recevez jusqu’à 3 devis.'],
+            ].map(([t, p], i) => (
+              <li key={t} className={i === step ? 'is-now' : i < step ? 'is-done' : ''}>
+                <span className="n">{i < step ? <Icon name="check" /> : i + 1}</span>
+                <div>
+                  <b>{t}</b>
+                  <p>{p}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <ul className="qi-faside-trust">
+            <li>
+              <Icon name="shield" /> <span><b>Gratuit</b>, sans engagement</span>
+            </li>
+            <li>
+              <Icon name="users" /> <span>Chaque demande est <b>relue par un conseiller</b></span>
+            </li>
+            <li>
+              <Icon name="lock" /> <span>Coordonnées transmises à <b>3 prestataires au plus</b></span>
+            </li>
+          </ul>
+        </aside>
+      )}
       </div>
     </div>
   )

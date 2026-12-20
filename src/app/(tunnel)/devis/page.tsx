@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { withOg } from '@/lib/og'
 import { QuoteFunnel, type QuoteAccount } from '@/components/QuoteFunnel'
 import { getSessionUser } from '@/lib/session'
-import { splitName } from '@/lib/quote'
+import { splitName, topicFromService } from '@/lib/quote'
 import { getServicesTree } from '@/lib/catalog'
 import { getProvider } from '@/lib/providers'
 
@@ -42,7 +42,7 @@ export default async function QuotePage({ searchParams }: Props) {
     <QuoteFunnel
       services={list}
       initial={{
-        service: besoin && (besoin === 'autre' || list.some((s) => s.value === besoin)) ? besoin : undefined,
+        topic: topicFromService(besoin) || undefined,
         postcode: cp,
         provider: provider ? { slug: provider.slug ?? '', name: provider.name } : null,
       }}

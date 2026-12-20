@@ -1,5 +1,22 @@
 /** Options et règles partagées entre le formulaire de devis (client) et l'action serveur. */
 
+/** Première question du formulaire : le type de besoin. `service` = slug du service enregistré sur la demande. */
+export const TOPICS = [
+  { value: 'infogerance', label: 'Infogérance complète', sub: 'Tout votre informatique pris en charge', service: 'infogerance', need: 'support', icon: 'layers' },
+  { value: 'maintenance', label: 'Maintenance et dépannage', sub: 'Pannes, support, interventions', service: 'maintenance-informatique', need: 'support', icon: 'wrench' },
+  { value: 'cybersecurite', label: 'Cybersécurité', sub: 'Audit, protection, test d’intrusion', service: 'cybersecurite', need: 'security', icon: 'shield' },
+  { value: 'sauvegarde', label: 'Sauvegarde de données', sub: 'Sauvegarde, reprise après sinistre', service: 'infogerance', need: 'backup', icon: 'lock' },
+  { value: 'cloud', label: 'Cloud et Microsoft 365', sub: 'Migration, messagerie, hébergement', service: 'infogerance-cloud', need: 'cloud', icon: 'globe' },
+  { value: 'reseau', label: 'Réseau et téléphonie', sub: 'Wifi, câblage, standard téléphonique', service: 'infogerance-reseau', need: 'network', icon: 'phone' },
+  { value: 'autre', label: 'Autre besoin', sub: 'Précisez-le en une phrase', service: 'autre', need: '', icon: 'sparkle' },
+] as const
+
+/** Sujet par défaut à partir d'un service (paramètre « besoin » de l'URL). */
+export const topicFromService = (service?: string | null) =>
+  TOPICS.find((t) => t.value === service)?.value ?? TOPICS.find((t) => t.service === service)?.value ?? ''
+
+export const DESCRIPTION_MIN = 15
+
 export const WORKSTATIONS = [
   { value: '1-5', label: '1 à 5' },
   { value: '6-20', label: '6 à 20' },
@@ -39,7 +56,9 @@ export const BUDGET = [
 ] as const
 
 export type QuoteInput = {
-  /** Slug du service (« infogerance »…) ou « autre ». */
+  /** Type de besoin choisi à la première question (voir TOPICS). */
+  topic: string
+  /** Slug du service (« infogerance »…) ou « autre », déduit du type de besoin. */
   service: string
   otherService: string
   postcode: string
@@ -71,10 +90,10 @@ const PHONE = /^[+()\d\s.-]{8,20}$/
 const POSTCODE = /^\d{5}$/
 const has = (list: readonly { value: string }[], v: string) => list.some((o) => o.value === v)
 
-/** Champs contrôlés à chaque étape (le serveur rejoue toutes les étapes). 0 : entreprise · 1 : projet · 2 : coordonnées. */
+/** Champs contrôlés à chaque étape (le serveur rejoue toutes les étapes). 0 : besoin · 1 : entreprise et projet · 2 : coordonnées. */
 export const STEP_FIELDS: (keyof QuoteInput)[][] = [
-  ['service', 'otherService', 'postcode', 'workstations', 'needs'],
-  ['situation', 'timeline', 'budget', 'description'],
+  ['topic', 'otherService', 'description', 'postcode'],
+  ['workstations', 'needs', 'situation', 'timeline', 'budget'],
   ['firstName', 'lastName', 'company', 'email', 'phone', 'consent'],
 ]
 
@@ -91,8 +110,10 @@ export function validateQuote(d: QuoteInput, step?: number): QuoteErrors {
   const e: QuoteErrors = {}
   const check = (k: keyof QuoteInput) => step === undefined || STEP_FIELDS[step].includes(k)
 
-  if (check('service') && !d.service) e.service = 'Choisissez votre besoin.'
-  if (check('otherService') && d.service === 'autre' && d.otherService.trim().length < 3) e.otherService = 'Précisez votre besoin.'
+  if (check('topic') && !has(TOPICS, d.topic)) e.topic = 'Choisissez votre besoin.'
+  if (check('otherService') && d.topic === 'autre' && d.otherService.trim().length < 3) e.otherService = 'Précisez votre besoin.'
+  if (check('description') && d.description.trim().length < DESCRIPTION_MIN)
+    e.description = 'Décrivez votre projet en une ou deux phrases : le conseiller s’en sert pour préparer l’appel.'
   if (check('postcode') && !POSTCODE.test(d.postcode.trim())) e.postcode = 'Code postal invalide (5 chiffres).'
   if (check('workstations') && !has(WORKSTATIONS, d.workstations)) e.workstations = 'Indiquez le nombre de postes.'
   if (check('needs') && !d.needs.every((n) => has(NEEDS, n))) e.needs = 'Choix invalide.'
