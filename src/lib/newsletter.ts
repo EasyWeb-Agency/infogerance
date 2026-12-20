@@ -121,7 +121,7 @@ type Outgoing = { to: string; subject: string; html: string; unsubscribe: string
 export async function sendBatch(payload: Payload, mails: Outgoing[]) {
   const key = process.env.RESEND_API_KEY
   // Adresse propre à la newsletter (sous-domaine conseillé), sinon celle du site.
-  const from = process.env.NEWSLETTER_FROM || process.env.EMAIL_FROM || 'Quel Infogérant <bonjour@quelinfogerant.fr>'
+  const from = process.env.NEWSLETTER_FROM || process.env.EMAIL_FROM || 'Quel Infogérant <contact@quelinfogerant.fr>'
   let sent = 0
   for (let i = 0; i < mails.length; i += 100) {
     const chunk = mails.slice(i, i + 100)

@@ -57,8 +57,8 @@ export default buildConfig({
   email: process.env.RESEND_API_KEY
     ? resendAdapter({
         apiKey: process.env.RESEND_API_KEY,
-        // EMAIL_FROM accepte « Quel Infogérant <bonjour@quelinfogerant.fr> » ou l'adresse seule.
-        defaultFromAddress: (process.env.EMAIL_FROM || 'bonjour@quelinfogerant.fr').match(/<([^>]+)>/)?.[1] ?? (process.env.EMAIL_FROM || 'bonjour@quelinfogerant.fr').trim(),
+        // EMAIL_FROM accepte « Quel Infogérant <contact@quelinfogerant.fr> » ou l'adresse seule.
+        defaultFromAddress: (process.env.EMAIL_FROM || 'contact@quelinfogerant.fr').match(/<([^>]+)>/)?.[1] ?? (process.env.EMAIL_FROM || 'contact@quelinfogerant.fr').trim(),
         defaultFromName: (process.env.EMAIL_FROM || '').match(/^\s*"?([^"<]+?)"?\s*</)?.[1] ?? 'Quel Infogérant',
       })
     : undefined,

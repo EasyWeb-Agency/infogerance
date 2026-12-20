@@ -85,7 +85,7 @@ export function eligibleWhere(tpl: ProspectionTemplate) {
 export async function sendOne(payload: Payload, to: string, mail: { subject: string; html: string }, unsubscribe: string) {
   const key = process.env.RESEND_API_KEY
   // Adresse propre à la prospection (domaine séparé conseillé) : protège la réputation des e-mails du site.
-  const from = process.env.PROSPECTION_FROM || process.env.EMAIL_FROM || 'Quel Infogérant <bonjour@quelinfogerant.fr>'
+  const from = process.env.PROSPECTION_FROM || process.env.EMAIL_FROM || 'Quel Infogérant <contact@quelinfogerant.fr>'
   const replyTo = process.env.PROSPECTION_REPLY_TO || process.env.TEAM_EMAIL || CONTACT_EMAIL
   if (!key) {
     payload.logger.info(`[prospection] (pas de clé Resend) à ${to} : ${mail.subject}`)

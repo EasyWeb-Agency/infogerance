@@ -49,5 +49,5 @@ export function validateContact(d: ContactInput, step?: 0 | 1 | 2): ContactError
 }
 
 /** Adresse de contact de Quel Infogérant : alertes de l'équipe, contact affiché sur le site, adresse de réponse des e-mails.
- * L'expéditeur reste une adresse du domaine vérifié chez Resend (EMAIL_FROM, ex. bonjour@quelinfogerant.fr). */
-export const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'quelinfogerant@gmail.com'
+ * L'expéditeur reste une adresse du domaine vérifié chez Resend (EMAIL_FROM, ex. contact@quelinfogerant.fr). */
+export const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'contact@quelinfogerant.fr'
