@@ -1,8 +1,9 @@
 import type { Payload, PayloadRequest } from 'payload'
 import type { Mail } from './templates'
+import { CONTACT_EMAIL } from '../contact'
 
 /** Adresse qui reçoit les alertes de l'équipe (nouvelles demandes, inscriptions, avis). */
-export const TEAM_EMAIL = process.env.TEAM_EMAIL || 'bonjour@quelinfogerant.fr'
+export const TEAM_EMAIL = process.env.TEAM_EMAIL || CONTACT_EMAIL
 
 /**
  * Envoie un e-mail sans jamais faire échouer l'action en cours (une demande enregistrée reste enregistrée).
@@ -14,7 +15,7 @@ export async function sendMail(payload: Payload, to: string | string[] | null | 
   if (!unique.length) return false
   try {
     for (const addr of unique) {
-      await payload.sendEmail({ to: addr, subject: mail.subject, html: mail.html, ...(mail.replyTo ? { replyTo: mail.replyTo } : {}) })
+      await payload.sendEmail({ to: addr, subject: mail.subject, html: mail.html, replyTo: mail.replyTo || CONTACT_EMAIL })
     }
     return true
   } catch (err) {

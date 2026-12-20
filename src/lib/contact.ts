@@ -3,7 +3,7 @@
 export const CONTACT_SUBJECTS = [
   { value: 'projet', label: 'Parler de mon projet avec un conseiller', hint: 'Un conseiller vous rappelle', icon: 'phone', leadType: 'callback' },
   { value: 'fiche', label: 'Signaler une erreur sur une fiche', hint: 'Prestataire ou guide', icon: 'file', leadType: 'question' },
-  { value: 'entreprise', label: 'Le référencement de mon entreprise', hint: 'Marques et prestataires', icon: 'users', leadType: 'question' },
+  { value: 'entreprise', label: 'Le référencement de mon entreprise', hint: 'Prestataires informatiques', icon: 'users', leadType: 'question' },
   { value: 'presse', label: 'Presse', hint: 'Demande d’information ou d’interview', icon: 'book', leadType: 'question' },
   { value: 'autre', label: 'Autre question', hint: 'Tout le reste', icon: 'mail', leadType: 'question' },
 ] as const
@@ -47,3 +47,7 @@ export function validateContact(d: ContactInput, step?: 0 | 1 | 2): ContactError
   }
   return e
 }
+
+/** Adresse de contact de Quel Infogérant : alertes de l'équipe, contact affiché sur le site, adresse de réponse des e-mails.
+ * L'expéditeur reste une adresse du domaine vérifié chez Resend (EMAIL_FROM, ex. bonjour@quelinfogerant.fr). */
+export const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'quelinfogerant@gmail.com'

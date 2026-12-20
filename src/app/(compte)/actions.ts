@@ -1,5 +1,7 @@
 'use server'
 
+import { CONTACT_EMAIL } from '@/lib/contact'
+
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { getClient } from '@/lib/catalog'
@@ -72,7 +74,7 @@ export async function signup(raw: SignupInput, logo?: File | null): Promise<Sign
     return await signupUnsafe(raw, logo)
   } catch (err) {
     ;(await getClient()).logger.error({ err }, 'Inscription : erreur inattendue')
-    return { ok: false, errors: {}, message: 'Une erreur est survenue. Réessayez dans un instant ; si elle se répète, écrivez à bonjour@quelinfogerant.fr.' }
+    return { ok: false, errors: {}, message: `Une erreur est survenue. Réessayez dans un instant ; si elle se répète, écrivez à ${CONTACT_EMAIL}.` }
   }
 }
 
