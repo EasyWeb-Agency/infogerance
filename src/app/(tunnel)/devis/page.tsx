@@ -47,6 +47,7 @@ export default async function QuotePage({ searchParams }: Props) {
         provider: provider ? { slug: provider.slug ?? '', name: provider.name } : null,
       }}
       account={account}
+      emailOn={Boolean(process.env.RESEND_API_KEY) || process.env.NODE_ENV !== 'production'}
     />
   )
 }

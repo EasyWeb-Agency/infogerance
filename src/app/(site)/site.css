@@ -2536,3 +2536,6 @@ dialog.ex{width:min(520px,calc(100vw - 32px))}
 }
 @media (max-width:560px){.qi-topics{grid-template-columns:minmax(0,1fr)}}
 .qi-faside-trust b{display:inline;color:var(--qi-black);font-size:inherit}
+.qi-account{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:10px;background:var(--qi-blue-50);font-size:15px;color:var(--qi-gray-800)}
+.qi-account svg.i{flex:none;width:18px;height:18px;color:var(--qi-blue-dark);margin-top:2px}
+.qi-account small{display:block;margin-top:3px;font-size:13px;color:var(--qi-gray-600)}

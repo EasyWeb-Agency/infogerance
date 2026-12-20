@@ -77,10 +77,13 @@ export function QuoteFunnel({
   services,
   initial,
   account = null,
+  emailOn = true,
 }: {
   services: QuoteService[]
   initial: { topic?: string; postcode?: string; provider?: { slug: string; name: string } | null }
   account?: QuoteAccount | null
+  /** Faux tant que l'envoi d'e-mails (Resend) n'est pas configuré : on n'annonce pas de récapitulatif. */
+  emailOn?: boolean
 }) {
   const [step, setStep] = useState(0)
   const [errors, setErrors] = useState<QuoteErrors>({})
@@ -201,7 +204,8 @@ export function QuoteFunnel({
           <div className="qi-done">
             <h1>Demande envoyée{d.firstName ? `, merci ${d.firstName}` : ''} !</h1>
             <p className="qi-muted">
-              Référence {done.reference}. Un récapitulatif part à {d.email}.
+              Référence {done.reference}.{' '}
+              {emailOn ? `Un récapitulatif part à ${d.email}.` : `Un conseiller vous recontacte à ${d.email} ou au ${d.phone}.`}
             </p>
             <div className="qi-recap">
               <span className="qi-recap-ic" aria-hidden="true">
@@ -387,6 +391,19 @@ export function QuoteFunnel({
                   <h1>Où envoyer vos devis ?</h1>
                   <p className="qi-muted">Vos coordonnées ne sont transmises qu’à 3 prestataires au maximum.</p>
                 </div>
+                {account && (
+                  <div className="qi-account">
+                    <Icon name="user" />
+                    <span>
+                      Demande au nom de{' '}
+                      <b>
+                        {d.firstName} {d.lastName}
+                      </b>{' '}
+                      · <b>{d.email}</b>
+                      <small>Adresse de votre compte : c’est là que vous recevrez les réponses.</small>
+                    </span>
+                  </div>
+                )}
                 {!account && (
                   <div className="qi-row">
                     <label className="qi-field">
