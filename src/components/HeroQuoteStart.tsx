@@ -1,8 +1,18 @@
 /**
- * Début du formulaire de devis dans le haut de page d'accueil : besoin + code postal.
- * Formulaire GET classique (fonctionne sans JavaScript) : le tunnel /devis reprend les deux réponses.
+ * Recherche du haut de page d'accueil : besoin + code postal → prestataires proches (/recherche).
+ * Formulaire GET classique (fonctionne sans JavaScript). Repris en tête de la page de résultats pour affiner.
  */
-export function HeroQuoteStart({ options }: { options: { value: string; label: string }[] }) {
+export function HeroQuoteStart({
+  options,
+  besoin,
+  cp,
+  compact = false,
+}: {
+  options: { value: string; label: string }[]
+  besoin?: string
+  cp?: string
+  compact?: boolean
+}) {
   const list = options.length
     ? options
     : [
@@ -11,10 +21,10 @@ export function HeroQuoteStart({ options }: { options: { value: string; label: s
         { value: 'cybersecurite', label: 'Cybersécurité' },
       ]
   return (
-    <form className="qi-start" action="/devis" method="get">
+    <form className={`qi-start${compact ? ' is-compact' : ''}`} action="/recherche" method="get">
       <label className="qi-start-field">
         <span>Votre besoin</span>
-        <select name="besoin" defaultValue={list[0].value}>
+        <select name="besoin" defaultValue={besoin || list[0].value}>
           {list.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
@@ -25,10 +35,20 @@ export function HeroQuoteStart({ options }: { options: { value: string; label: s
       </label>
       <label className="qi-start-field is-cp">
         <span>Code postal</span>
-        <input name="cp" inputMode="numeric" pattern="\d{5}" maxLength={5} placeholder="Ex : 31000" autoComplete="postal-code" />
+        <input
+          name="cp"
+          inputMode="numeric"
+          pattern="\d{5}"
+          maxLength={5}
+          placeholder="Ex : 31000"
+          autoComplete="postal-code"
+          defaultValue={cp}
+          required
+          title="Code postal à 5 chiffres"
+        />
       </label>
       <button className="qi-start-btn" type="submit">
-        Demander 3 devis <span aria-hidden="true">→</span>
+        {compact ? 'Rechercher' : 'Voir les prestataires'} <span aria-hidden="true">→</span>
       </button>
     </form>
   )

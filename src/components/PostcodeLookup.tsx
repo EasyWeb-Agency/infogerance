@@ -7,11 +7,10 @@ import { Icon } from './Icons'
 
 type C = { slug: string; name: string; depts: string[] }
 
-/** « Votre ville n'est pas dans la liste ? » : code postal → page de l'agglomération, sinon demande de devis avec le code postal. */
+/** « Votre ville n'est pas dans la liste ? » : code postal → page de l'agglomération, sinon prestataires du département ou de la région. */
 export function PostcodeLookup({ cities }: { cities: C[] }) {
   const router = useRouter()
   const [cp, setCp] = useState('')
-  const [miss, setMiss] = useState<string | null>(null)
   const [err, setErr] = useState(false)
 
   const submit = (e: React.FormEvent) => {
@@ -19,13 +18,12 @@ export function PostcodeLookup({ cities }: { cities: C[] }) {
     const d = deptOf(cp)
     if (!d) {
       setErr(true)
-      setMiss(null)
       return
     }
     setErr(false)
     const city = cities.find((c) => c.depts.includes(d))
-    if (city) router.push(`/prestataires-informatiques/${city.slug}`)
-    else setMiss(cp.trim())
+    // Pas de page ville : prestataires du département, sinon de la région (page de recherche).
+    router.push(city ? `/prestataires-informatiques/${city.slug}` : `/recherche?cp=${cp.trim()}`)
   }
 
   return (
@@ -49,14 +47,6 @@ export function PostcodeLookup({ cities }: { cities: C[] }) {
         </div>
       </form>
       {err && <p className="msg is-err">Saisissez un code postal à 5 chiffres.</p>}
-      {miss && (
-        <p className="msg">
-          Pas encore de page pour votre secteur. Décrivez votre besoin : un conseiller cherche des prestataires près de chez vous.{' '}
-          <a href={`/devis?cp=${miss}`}>
-            Demander 3 devis <Icon name="arrow" />
-          </a>
-        </p>
-      )}
     </div>
   )
 }
